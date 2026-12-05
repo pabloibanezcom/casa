@@ -1,10 +1,10 @@
 import { useMemo } from "react";
+import * as Haptics from "expo-haptics";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { brightnessPct, controlRank, domainOf, groupByFloor, shortName, type HassEntity, type RoomGroup } from "@casa/core";
 import { useCallService, useEntities, useHA } from "@casa/core/react";
-import { CONTROL_ORDER, ROOM_ORDER } from "./config";
-import { colors } from "./theme";
+import { CONTROL_ORDER, ROOM_ORDER } from "../config";
+import { colors } from "../theme";
 
 /** First step of the app: lights and switches, by floor and room. */
 const DOMAINS = ["light", "switch"] as const;
@@ -12,9 +12,8 @@ const DOMAINS = ["light", "switch"] as const;
 const EXCLUDED_PLATFORMS = new Set(["home_connect", "tapo_control", "eufy_security"]);
 
 export function RoomsScreen() {
-  const { session, signOut } = useHA();
+  const { session } = useHA();
   const entities = useEntities();
-  const insets = useSafeAreaInsets();
 
   const floors = useMemo(
     () =>
@@ -25,8 +24,8 @@ export function RoomsScreen() {
   );
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
-      <Text style={styles.title}>Casa</Text>
+    <ScrollView style={styles.screen} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingTop: 12, paddingBottom: 32, paddingHorizontal: 16 }}>
+      <Text style={styles.title}>Habitaciones</Text>
       {floors.length === 0 && <Text style={styles.muted}>No hay estancias con luces. Revisa las áreas en Home Assistant.</Text>}
       {floors.map((floor) => (
         <View key={floor.id} style={styles.floor}>
@@ -36,9 +35,6 @@ export function RoomsScreen() {
           ))}
         </View>
       ))}
-      <Pressable accessibilityRole="button" onPress={() => void signOut()} style={styles.signOut}>
-        <Text style={styles.muted}>Cerrar sesión</Text>
-      </Pressable>
     </ScrollView>
   );
 }
@@ -80,7 +76,10 @@ function Control({ entity, label }: { entity: HassEntity; label: string }) {
       accessibilityState={{ checked: on, disabled: unavailable }}
       accessibilityLabel={label}
       disabled={unavailable}
-      onPress={() => void callService("homeassistant", "toggle", {}, { entity_id: entity.entity_id }).catch(() => {})}
+      onPress={() => {
+        void Haptics.selectionAsync();
+        void callService("homeassistant", "toggle", {}, { entity_id: entity.entity_id }).catch(() => {});
+      }}
       style={({ pressed }) => [styles.pill, unavailable && styles.pillDisabled, pressed && styles.pillPressed]}
     >
       <View style={[styles.pillFill, { width: `${fill}%` }]} />
@@ -120,5 +119,4 @@ const styles = StyleSheet.create({
   pillLabel: { color: colors.text, fontSize: 15, fontWeight: "500", flexShrink: 1 },
   pillState: { color: colors.muted, fontSize: 13, marginLeft: 8 },
   pillLabelOn: { color: colors.accentInk },
-  signOut: { alignSelf: "center", marginTop: 32, padding: 12 },
 });

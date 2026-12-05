@@ -1,13 +1,13 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { NativeTabs } from "expo-router/native-tabs";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { HAProvider, useHA } from "@casa/core/react";
-import { nativeConnector, secureTokenStore } from "./src/auth";
-import { CLIENT_ID, HA_URL } from "./src/config";
-import { RoomsScreen } from "./src/RoomsScreen";
-import { colors } from "./src/theme";
+import { nativeConnector, secureTokenStore } from "../auth";
+import { CLIENT_ID, HA_URL } from "../config";
+import { colors } from "../theme";
 
-export default function App() {
+export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
@@ -24,10 +24,10 @@ export default function App() {
   );
 }
 
-/** Spinner while connecting, a retry button on errors (e.g. a cancelled login), the app once connected. */
+/** Spinner while connecting, a retry button on errors (e.g. a cancelled login), the tabs once connected. */
 function Gate() {
   const { status, error, session, retry } = useHA();
-  if (session) return <RoomsScreen />;
+  if (session) return <Tabs />;
   if (status === "error")
     return (
       <Centered>
@@ -41,6 +41,21 @@ function Gate() {
     <Centered>
       <ActivityIndicator color={colors.accent} />
     </Centered>
+  );
+}
+
+function Tabs() {
+  return (
+    <NativeTabs tintColor={colors.accent}>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Inicio</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: "house", selected: "house.fill" }} />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="rooms">
+        <NativeTabs.Trigger.Label>Habitaciones</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: "lightbulb", selected: "lightbulb.fill" }} />
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }
 
