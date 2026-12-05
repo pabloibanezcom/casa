@@ -133,7 +133,7 @@ function LockButton({ lock }: { lock: HassEntity }) {
   );
 }
 
-/** The alarm as one button, styled like the door: red while armed. Tapping opens the alarm sheet. */
+/** The alarm as one button, styled like the door: red while connected (armed). Tapping opens the alarm sheet. */
 function AlarmButton({ alarm }: { alarm: HassEntity }) {
   const [open, setOpen] = useState(false);
   const state = alarm.state;

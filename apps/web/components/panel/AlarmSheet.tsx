@@ -13,32 +13,32 @@ const ARM_CUSTOM = 16;
 const ARM_VACATION = 32;
 
 const ARM_MODES = [
-  { bit: ARM_AWAY, service: "alarm_arm_away", label: "Armar total", sub: "Nadie en casa" },
-  { bit: ARM_HOME, service: "alarm_arm_home", label: "Armar parcial", sub: "Estáis en casa" },
-  { bit: ARM_NIGHT, service: "alarm_arm_night", label: "Armar noche", sub: "Para dormir" },
-  { bit: ARM_VACATION, service: "alarm_arm_vacation", label: "Armar vacaciones", sub: undefined },
-  { bit: ARM_CUSTOM, service: "alarm_arm_custom_bypass", label: "Armar personalizado", sub: undefined },
+  { bit: ARM_AWAY, service: "alarm_arm_away", label: "Conectar total", sub: "Nadie en casa" },
+  { bit: ARM_HOME, service: "alarm_arm_home", label: "Conectar parcial", sub: "Estáis en casa" },
+  { bit: ARM_NIGHT, service: "alarm_arm_night", label: "Conectar noche", sub: "Para dormir" },
+  { bit: ARM_VACATION, service: "alarm_arm_vacation", label: "Conectar vacaciones", sub: undefined },
+  { bit: ARM_CUSTOM, service: "alarm_arm_custom_bypass", label: "Conectar personalizado", sub: undefined },
 ] as const;
 
 export const alarmArmed = (state: string) => state.startsWith("armed_") || state === "triggered";
 
 export function alarmLabel(state: string) {
-  return state === "disarmed" ? "Desarmada"
-    : state === "armed_away" ? "Armada · total"
-    : state === "armed_home" ? "Armada · parcial"
-    : state === "armed_night" ? "Armada · noche"
-    : state === "armed_vacation" ? "Armada · vacaciones"
-    : state === "armed_custom_bypass" ? "Armada · personalizada"
-    : state === "arming" ? "Armando…"
-    : state === "disarming" ? "Desarmando…"
+  return state === "disarmed" ? "Desconectada"
+    : state === "armed_away" ? "Conectada · total"
+    : state === "armed_home" ? "Conectada · parcial"
+    : state === "armed_night" ? "Conectada · noche"
+    : state === "armed_vacation" ? "Conectada · vacaciones"
+    : state === "armed_custom_bypass" ? "Conectada · personalizada"
+    : state === "arming" ? "Conectando…"
+    : state === "disarming" ? "Desconectando…"
     : state === "pending" ? "Entrada detectada"
-    : state === "triggered" ? "¡Disparada!"
+    : state === "triggered" ? "¡Saltó la alarma!"
     : state === "unavailable" ? "Sin conexión"
     : state;
 }
 
 /**
- * The alarm: arm in any mode the panel supports, disarm with the PIN when HA
+ * The alarm: connect (arm) in any mode the panel supports, disconnect with the PIN when HA
  * asks for one. The PIN never leaves this dialog except in the service call.
  */
 export function AlarmSheet({ alarm, onClose }: { alarm: HassEntity; onClose: () => void }) {
@@ -91,7 +91,7 @@ export function AlarmSheet({ alarm, onClose }: { alarm: HassEntity; onClose: () 
           <Keypad
             pin={pin}
             error={error}
-            label={pinFor === "alarm_disarm" ? "Desarmar" : "Armar"}
+            label={pinFor === "alarm_disarm" ? "Desconectar" : "Conectar"}
             onChange={(p) => { setPin(p); setError(null); }}
             onCancel={() => setPinFor(null)}
             onSubmit={() => void run(pinFor, pin)}
@@ -102,7 +102,7 @@ export function AlarmSheet({ alarm, onClose }: { alarm: HassEntity; onClose: () 
               ? ARM_MODES.filter((m) => features & m.bit).map((m) => (
                   <Action key={m.service} icon={<ShieldIcon />} label={m.label} sub={m.sub} disabled={busy} onClick={start(m.service, armNeedsCode)} />
                 ))
-              : <Action icon={<ShieldOffIcon />} label="Desarmar" disabled={busy} onClick={start("alarm_disarm", needsCode)} />}
+              : <Action icon={<ShieldOffIcon />} label="Desconectar" disabled={busy} onClick={start("alarm_disarm", needsCode)} />}
             {error && <p className="warn alarm__error">{error}</p>}
           </div>
         )}
