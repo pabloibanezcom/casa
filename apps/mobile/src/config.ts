@@ -8,3 +8,5 @@ export const REDIRECT_URI = "casa://auth";
 
 export const ROOM_ORDER = parseNameList(process.env.EXPO_PUBLIC_ROOM_ORDER);
 export const CONTROL_ORDER = parseNameList(process.env.EXPO_PUBLIC_CONTROL_ORDER);
+/** The web app's backend (calendar, pending devices): the same origin as the client id. */
+export const API_URL = CLIENT_ID.replace(/\/$/, "");

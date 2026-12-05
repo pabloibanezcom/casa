@@ -15,6 +15,7 @@ Home control app on top of Home Assistant (HA). See `README.md` for architecture
 
 - One request at a time: branch off `main`, push the branch to `preview` (`git push -f origin <branch>:preview`). The preview site follows the `preview` branch (about 1 min to build; hard refresh). The owner checks it and says "merge it".
 - Merge via the REST API (GraphQL is blocked): create the PR with `gh api repos/<owner>/casa/pulls`, then `gh api -X PUT repos/<owner>/casa/pulls/<n>/merge -f merge_method=squash`.
+- **Web and iOS app stay identical**: the iOS app must look exactly like the PWA on a phone. Every UI change goes into both `apps/web` and `apps/mobile` unless it is specific to one (e.g. Face ID, the wall panel's wide layout).
 - Conventional commit messages (`feat(web): …`, `fix(web): …`).
 - Dependencies may not be installed locally; `pnpm install` before `typecheck`/`lint`.
 
@@ -22,7 +23,7 @@ Home control app on top of Home Assistant (HA). See `README.md` for architecture
 
 - `packages/core`: HA connection, registries, entity store, hooks. No DOM APIs (reusable by a future Expo app). House modes live in `src/modes.ts` (mode helper entity), climate discovery in `src/climate.ts`.
 - `apps/web/components/panel/`: the wall panel UI (`Rooms`, `Climate`, `Music`, `Cameras`, `StatusStrip`, `LockSheet`, `LightDialog`, `HouseMode`, …). Icons are custom SVGs in `icons.tsx`; `Rooms.tsx` maps an entity's HA `icon` attribute (e.g. `mdi:car`) to a glyph, so changing an icon in HA changes it in the app.
-- `apps/mobile`: Expo (React Native) iOS app over the same core. Expo Router with native tabs: routes in `src/app/`, screens and cards in `src/components/`; the alarm PIN can be saved behind Face ID (`src/alarmPin.ts`). Lock/alarm helpers live in `packages/core/src/security.ts`. Native login lives in `packages/core/src/native-auth.ts`, room grouping in `src/rooms.ts`. Expo changes every SDK: check the docs for the installed version before using an API, and add native packages at the version in `expo/bundledNativeModules.json`. `metro.config.js` forces a single React (core has its own dev copy).
+- `apps/mobile`: Expo (React Native) iOS app over the same core. It mirrors the web panel's phone layout component by component in `src/panel/` (same names as `apps/web/components/panel/`); palettes, `RADIUS`, fonts (Figtree/Sora) and `mix`/`alpha` (CSS `color-mix`) live in `src/theme.ts`. `src/icons.tsx` is GENERATED from the web icons: edit `apps/web/components/panel/icons.tsx`, then run `pnpm --filter @casa/mobile sync:icons`. Shared logic goes in core: rooms (`src/rooms.ts`), lock/alarm (`src/security.ts`), formatting (`src/format.ts`), native login (`src/native-auth.ts`). The alarm PIN can be saved behind Face ID (`src/alarmPin.ts`, iOS only). Expo changes every SDK: check the docs for the installed version before using an API, and add native packages at the version in `expo/bundledNativeModules.json`. `metro.config.js` forces a single React (core has its own dev copy).
 - `apps/web/app/globals.css`: all styles. `manifest.ts` + `layout.tsx` make it an installable PWA (no service worker by design); `VERCEL_ENV=preview` swaps to the preview icons and name.
 
 ## Conventions

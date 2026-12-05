@@ -258,3 +258,7 @@ export const RadioIcon = ({ size = 18 }: P) => (
 export const SearchIcon = ({ size = 18 }: P) => (
   <svg {...base(size)}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
 );
+/** Front door with its handle (open the latch). */
+export const DoorIcon = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18" /><circle cx="14.5" cy="12.5" r="0.8" fill="currentColor" /></svg>
+);

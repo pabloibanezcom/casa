@@ -1,0 +1,67 @@
+import type { ReactNode } from "react";
+import { Modal, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { CloseIcon } from "../icons";
+import { font, RADIUS, useTheme } from "../theme";
+
+/** `.card` */
+export function Card({ style, children }: { style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const { c, theme } = useTheme();
+  return (
+    <View style={[{ backgroundColor: c.surface, borderRadius: RADIUS, padding: 20 }, theme === "light" && styles.shadow, style]}>
+      {children}
+    </View>
+  );
+}
+
+/** `.eyebrow` */
+export function Eyebrow({ children, style }: { children: ReactNode; style?: StyleProp<any> }) {
+  const { c } = useTheme();
+  return <Text style={[font("400"), { fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase", color: c.muted }, style]}>{children}</Text>;
+}
+
+/**
+ * `.blind` dialog: a centred sheet over a dimmed backdrop, with a title, a status line and a
+ * close button. Tapping the backdrop closes it, like the web dialog.
+ */
+export function Sheet({ title, status, statusColor, onClose, children }: {
+  title: string; status?: string; statusColor?: string; onClose: () => void; children: ReactNode;
+}) {
+  const { c } = useTheme();
+  return (
+    <Modal transparent animationType="fade" visible onRequestClose={onClose} statusBarTranslucent>
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar">
+        <Pressable style={[styles.sheet, { backgroundColor: c.surface }]} onPress={() => {}} accessible={false}>
+          <View style={styles.head}>
+            <View style={{ flex: 1 }}>
+              <Text style={[font("600"), { fontSize: 18, color: c.text }]}>{title}</Text>
+              {status ? <Text style={[font("400"), { fontSize: 14, marginTop: 2, color: statusColor ?? c.muted }]}>{status}</Text> : null}
+            </View>
+            <RoundButton label="Cerrar" onPress={onClose}><CloseIcon color={c.text} /></RoundButton>
+          </View>
+          {children}
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+/** `.round-btn` */
+export function RoundButton({ label, onPress, disabled, children }: { label: string; onPress: () => void; disabled?: boolean; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
+      style={({ pressed }) => [{ width: 48, height: 48, borderRadius: RADIUS, alignItems: "center", justifyContent: "center", backgroundColor: c.surface, opacity: disabled ? 0.35 : pressed ? 0.7 : 1 }]}>
+      {children}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  shadow: { shadowColor: "#18202a", shadowOpacity: 0.06, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 16 },
+  sheet: {
+    width: "100%", maxWidth: 440, borderRadius: RADIUS, padding: 18, gap: 16,
+    shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 12 },
+  },
+  head: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+});

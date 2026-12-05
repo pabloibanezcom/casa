@@ -9,5 +9,6 @@ export * from "./climate";
 export * from "./modes";
 export * from "./rooms";
 export * from "./security";
+export * from "./format";
 export * from "./music";
 export type { HassEntity, HassEntities, Connection, Auth, AuthData } from "home-assistant-js-websocket";
