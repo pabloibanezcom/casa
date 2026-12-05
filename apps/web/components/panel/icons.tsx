@@ -113,6 +113,13 @@ export const LockOpenIcon = ({ size = 20 }: P) => (
   <svg {...base(size)}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 7.5-2" /></svg>
 );
 
+export const ShieldIcon = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z" /><path d="m9 12 2 2 4-4" /></svg>
+);
+export const ShieldOffIcon = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z" /></svg>
+);
+
 export const CameraIcon = ({ size = 20 }: P) => (
   <svg {...base(size)}><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-1.6h6.6L16.5 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" /><circle cx="12" cy="12.5" r="3.2" /></svg>
 );

@@ -214,6 +214,19 @@ h2 { margin: 0; }
 .lock-sheet__label { font-weight: 600; font-size: 16px; }
 .lock-sheet__sub { font-size: 13px; color: var(--muted); }
 .lock-btn:disabled { cursor: default; opacity: 0.6; }
+/* Alarm sheet: PIN keypad. */
+.alarm__error { margin: 0; font-size: 14px; }
+.blind__status.warn { color: var(--warn); }
+.keypad { display: flex; flex-direction: column; gap: 12px; }
+.keypad__dots { margin: 0; min-height: 28px; text-align: center; font-size: 22px; letter-spacing: 6px; color: var(--text-2); }
+.keypad__dots.warn { font-size: 15px; letter-spacing: 0; color: var(--warn); }
+.keypad__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keypad__key { min-height: 56px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--inset); color: var(--text); font: inherit; font-size: 22px; font-weight: 600; cursor: pointer; }
+.keypad__key:active { transform: scale(0.97); }
+.keypad__foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.keypad__btn { min-height: 48px; border-radius: var(--radius); border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.keypad__btn--go { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.keypad__btn:disabled { opacity: 0.4; cursor: default; }
 @keyframes lock-pulse { to { border-color: var(--warn); } }
 @media (prefers-reduced-motion: reduce) { .lock-btn[data-state="armed"] { animation: none; } }
 .progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }

@@ -4,12 +4,13 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { applianceStatus, domainOf, findAppliances, type ApplianceStatus, type HassEntity } from "@casa/core";
 import { useEntities, useHA } from "@casa/core/react";
 import { dayLabel, duration, time } from "@/lib/format";
-import { LockIcon, LockOpenIcon } from "./icons";
+import { AlarmSheet, alarmArmed, alarmLabel } from "./AlarmSheet";
+import { LockIcon, LockOpenIcon, ShieldIcon, ShieldOffIcon } from "./icons";
 import { batteryLow, LockSheet, lockLabel, useLockExtras } from "./LockSheet";
 import { MusicStatusCard, useActivePlayers } from "./Music";
 import { useNow } from "./useNow";
 
-/** "What's happening now": music, running/finished appliances and the front door. */
+/** "What's happening now": music, running/finished appliances, the front door and the alarm. */
 export function StatusStrip() {
   const { session } = useHA();
   const entities = useEntities();
@@ -17,10 +18,11 @@ export function StatusStrip() {
 
   const appliances = useMemo(() => (session ? findAppliances(session.registries) : []), [session]);
   const lock = useMemo(() => Object.values(entities).find((e) => domainOf(e.entity_id) === "lock"), [entities]);
+  const alarm = useMemo(() => Object.values(entities).find((e) => domainOf(e.entity_id) === "alarm_control_panel"), [entities]);
 
   const players = useActivePlayers();
   const player = players.length > 0;
-  const slots = Math.max(1, 3 - (lock ? 1 : 0) - (player ? 1 : 0));
+  const slots = Math.max(1, 3 - (lock ? 1 : 0) - (alarm ? 1 : 0) - (player ? 1 : 0));
 
   const active = appliances
     .map((a) => ({ a, status: applianceStatus(a, entities) }))
@@ -39,6 +41,7 @@ export function StatusStrip() {
       ? [{ el: <div key="idle" className="card status"><span className="status__title">Electrodomésticos</span><span className="status__sub">Nada en marcha</span></div>, wide: false }]
       : []),
     ...(lock ? [{ el: <LockButton key="lock" lock={lock} />, wide: false, fit: true }] : []),
+    ...(alarm ? [{ el: <AlarmButton key="alarm" alarm={alarm} />, wide: false, fit: true }] : []),
   ];
 
   const columns = cards.map((c) => (c.fit ? "max-content" : c.wide && cards.length > 1 ? "1.6fr" : "1fr")).join(" ");
@@ -126,6 +129,35 @@ function LockButton({ lock }: { lock: HassEntity }) {
         </span>
       </button>
       {open && <LockSheet lock={lock} extras={extras} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** The alarm as one button, styled like the door: red while armed. Tapping opens the alarm sheet. */
+function AlarmButton({ alarm }: { alarm: HassEntity }) {
+  const [open, setOpen] = useState(false);
+  const state = alarm.state;
+  const armed = alarmArmed(state) || state === "pending";
+  const label = alarmLabel(state);
+
+  return (
+    <>
+      <button
+        type="button"
+        className="card status lock-btn"
+        data-state={armed ? "locked" : state}
+        aria-haspopup="dialog"
+        disabled={state === "unavailable"}
+        onClick={() => setOpen(true)}
+        aria-label={`Alarma: ${label}. Abrir control`}
+      >
+        <span className="lock-btn__icon">{armed ? <ShieldIcon /> : <ShieldOffIcon />}</span>
+        <span className="lock-btn__text">
+          <span className="status__title">Alarma</span>
+          <span className="status__line">{label}</span>
+        </span>
+      </button>
+      {open && <AlarmSheet alarm={alarm} onClose={() => setOpen(false)} />}
     </>
   );
 }
