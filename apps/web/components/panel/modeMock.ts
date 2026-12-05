@@ -12,9 +12,9 @@ import { useCallService, useEntity } from "@casa/core/react";
 const MOCK_ENABLED =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "preview" || process.env.NODE_ENV === "development";
 
-const MOCK_OPTIONS = ["En casa", "Tarde", "Noche", "Fuera", "Vacaciones"];
+const MOCK_OPTIONS = ["Día", "Tarde", "Noche", "Fuera"];
 
-let mockState = { mode: "En casa", guests: false };
+let mockState = { mode: "Día", guests: false };
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
   listeners.add(l);
