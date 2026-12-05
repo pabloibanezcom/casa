@@ -1,4 +1,5 @@
 export * from "./connection";
+export * from "./native-auth";
 export * from "./registries";
 export * from "./entity-store";
 export * from "./api";
@@ -6,5 +7,6 @@ export * from "./weather";
 export * from "./appliances";
 export * from "./climate";
 export * from "./modes";
+export * from "./rooms";
 export * from "./music";
 export type { HassEntity, HassEntities, Connection, Auth, AuthData } from "home-assistant-js-websocket";

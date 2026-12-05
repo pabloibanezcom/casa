@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Casa",
+    "slug": "casa",
+    "scheme": "casa",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1a1f26",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a1f26"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pabloibanez.casa"
+    },
+    "plugins": ["expo-secure-store", "expo-web-browser"]
+  }
+}
