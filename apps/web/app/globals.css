@@ -214,6 +214,10 @@ h2 { margin: 0; }
 .lock-sheet__label { font-weight: 600; font-size: 16px; }
 .lock-sheet__sub { font-size: 13px; color: var(--muted); }
 .lock-btn:disabled { cursor: default; opacity: 0.6; }
+/* Alarm partially connected (home/night): amber instead of red. */
+.lock-btn[data-state="partial"] { background: color-mix(in srgb, var(--sun) 16%, var(--surface)); border-color: color-mix(in srgb, var(--sun) 45%, transparent); }
+.lock-btn[data-state="partial"] .lock-btn__icon { background: var(--sun); color: var(--surface); }
+.lock-btn[data-state="partial"] .status__line { color: var(--sun); }
 /* Alarm sheet: PIN keypad. */
 .alarm__error { margin: 0; font-size: 14px; }
 .blind__status.warn { color: var(--warn); }

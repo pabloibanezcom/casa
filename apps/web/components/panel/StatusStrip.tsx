@@ -138,6 +138,8 @@ function AlarmButton({ alarm }: { alarm: HassEntity }) {
   const [open, setOpen] = useState(false);
   const state = alarm.state;
   const armed = alarmArmed(state) || state === "pending";
+  // Red only when fully connected (or going off); partial modes use the amber accent.
+  const partial = ["armed_home", "armed_night", "armed_custom_bypass"].includes(state);
   const label = alarmLabel(state);
 
   return (
@@ -145,7 +147,7 @@ function AlarmButton({ alarm }: { alarm: HassEntity }) {
       <button
         type="button"
         className="card status lock-btn"
-        data-state={armed ? "locked" : state}
+        data-state={partial ? "partial" : armed ? "locked" : state}
         aria-haspopup="dialog"
         disabled={state === "unavailable"}
         onClick={() => setOpen(true)}
