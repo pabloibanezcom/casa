@@ -1,0 +1,10 @@
+import { parseNameList } from "@casa/core";
+
+/** Instance-specific values come from .env.local (see .env.example), never from code. */
+export const HA_URL = (process.env.EXPO_PUBLIC_HA_URL ?? "").replace(/\/$/, "");
+export const CLIENT_ID = process.env.EXPO_PUBLIC_CLIENT_ID ?? "";
+/** Must match app.json's `scheme` and the redirect_uri link on the web page. */
+export const REDIRECT_URI = "casa://auth";
+
+export const ROOM_ORDER = parseNameList(process.env.EXPO_PUBLIC_ROOM_ORDER);
+export const CONTROL_ORDER = parseNameList(process.env.EXPO_PUBLIC_CONTROL_ORDER);

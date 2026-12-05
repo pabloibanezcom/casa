@@ -26,6 +26,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${body.variable} ${display.variable}`}>
+      <head>
+        {/* HA OAuth: lets the iOS app use this origin as its client_id (apps/mobile). */}
+        <link rel="redirect_uri" href="casa://auth" />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

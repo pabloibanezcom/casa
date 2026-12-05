@@ -10,7 +10,7 @@ Home control app on top of Home Assistant: a wall panel (Fully Kiosk tablet), a 
 
 ```
 apps/web        Next.js app (Vercel)
-apps/mobile     Expo app (later)
+apps/mobile     Expo app (iOS)
 packages/core   HA connection, registries, entity store, React hooks, API client
 ```
 
@@ -46,6 +46,17 @@ The device census is private and lives outside this repo.
 
 1. In Google Cloud Console, add `http://localhost:3000/api/google/callback` and `https://<your-vercel-domain>/api/google/callback` as authorized redirect URIs.
 2. Open `/api/google/connect?secret=<SETUP_SECRET>` and grant access. The refresh token is stored encrypted (AES-256-GCM) in Mongo.
+
+### iOS app (apps/mobile)
+
+Expo (React Native) app that reuses `packages/core`. HA login opens in a browser sheet; HA accepts the app's `casa://auth` redirect because the web page (its `client_id`) declares it with `<link rel="redirect_uri">`. Tokens are stored in the iOS Keychain.
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env.local   # fill it in
+pnpm --filter @casa/mobile ios                        # builds and opens it in the iOS Simulator (needs Xcode)
+```
+
+Installing on an iPhone works with a free Apple ID through Xcode (the build expires after 7 days); widgets and TestFlight need a paid Apple Developer account.
 
 ### Vercel
 

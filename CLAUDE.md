@@ -22,6 +22,7 @@ Home control app on top of Home Assistant (HA). See `README.md` for architecture
 
 - `packages/core`: HA connection, registries, entity store, hooks. No DOM APIs (reusable by a future Expo app). House modes live in `src/modes.ts` (mode helper entity), climate discovery in `src/climate.ts`.
 - `apps/web/components/panel/`: the wall panel UI (`Rooms`, `Climate`, `Music`, `Cameras`, `StatusStrip`, `LockSheet`, `LightDialog`, `HouseMode`, …). Icons are custom SVGs in `icons.tsx`; `Rooms.tsx` maps an entity's HA `icon` attribute (e.g. `mdi:car`) to a glyph, so changing an icon in HA changes it in the app.
+- `apps/mobile`: Expo (React Native) iOS app over the same core. Native login lives in `packages/core/src/native-auth.ts`, room grouping in `src/rooms.ts`. Expo changes every SDK: check the docs for the installed version before using an API, and add native packages at the version in `expo/bundledNativeModules.json`. `metro.config.js` forces a single React (core has its own dev copy).
 - `apps/web/app/globals.css`: all styles. `manifest.ts` + `layout.tsx` make it an installable PWA (no service worker by design); `VERCEL_ENV=preview` swaps to the preview icons and name.
 
 ## Conventions
