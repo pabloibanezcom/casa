@@ -360,6 +360,13 @@ h2 { margin: 0; }
 .climate-summary .segmented { padding: 3px; gap: 3px; }
 .climate-summary .segmented button { min-height: 34px; padding: 0 12px; font-size: 14px; }
 .climate-summary .control { min-height: 40px; }
+@media (max-width: 599px) {
+  .climate-summary { flex-wrap: wrap; padding: 12px; gap: 10px; }
+  .climate-summary__text { flex-basis: 100%; }
+  .climate-summary__actions { flex: 1 1 100%; }
+  .climate-summary .segmented { flex: 1; }
+  .climate-summary .segmented button { flex: 1; justify-content: center; }
+}
 .climate__floors { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: 2px; }
 /* Wide screens: floors side by side so every room fits without scrolling. */
 @media (min-width: 900px) {
@@ -475,7 +482,7 @@ h2 { margin: 0; }
   }
   .mode-dock--visible { transform: none; opacity: 1; pointer-events: auto; }
   .mode-dock__inner {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px;
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
     box-shadow: var(--shadow-pop);
   }
