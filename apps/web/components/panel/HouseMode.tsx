@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { houseModeKey, type HouseModeKey } from "@casa/core";
 import { useModeEntity } from "./modeMock";
-import { AwayDoorIcon, HomeIcon, MoonIcon, SuitcaseIcon, SunsetIcon } from "./icons";
+import { AwayDoorIcon, HomeIcon, MoonIcon, SuitcaseIcon, SunIcon, SunsetIcon } from "./icons";
 
 const ICONS: Record<HouseModeKey, ComponentType<{ size?: number }>> = {
+  day: SunIcon,
   home: HomeIcon,
   evening: SunsetIcon,
   night: MoonIcon,
