@@ -1,14 +1,13 @@
-import { useMemo } from "react";
-import { Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import { CONDITION_LABELS, degrees, domainOf } from "@casa/core";
 import { useEntities, useForecast, useHA } from "@casa/core/react";
-import { FloorIcon, WeatherIcon } from "../icons";
+import { ChevronRightIcon, FloorIcon, WeatherIcon } from "../icons";
 import { font, num, useTheme } from "../theme";
-import { Card, Eyebrow } from "./ui";
+import { Card, Eyebrow, Sheet } from "./ui";
 
-/** `.weather`: outside now, indoor average per floor, the next hours and days. */
-export function WeatherCard() {
-  const { c } = useTheme();
+/** Outside now, the forecast and the indoor average per floor. */
+function useWeather() {
   const { session } = useHA();
   const entities = useEntities();
   const weatherId = useMemo(() => Object.keys(entities).find((id) => domainOf(id) === "weather"), [entities]);
@@ -43,10 +42,49 @@ export function WeatherCard() {
     });
   }, [session, entities]);
 
+  return { weather, temp, today, nextHours, anyRain, nextDays, floors };
+}
+
+/** `.weather-line`: on phones the weather is one line under the date ("☾ 9° · Casa 23,2° / 22,6°"); tap for the forecast. */
+export function WeatherLine() {
+  const { c } = useTheme();
+  const { weather, temp, floors } = useWeather();
+  const [open, setOpen] = useState(false);
+  const indoor = floors.filter((f) => f.value != null).map((f) => degrees(f.value!, 1));
+  return (
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel="Ver el tiempo" onPress={() => setOpen(true)}
+        style={({ pressed }) => ({ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, marginTop: -8, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}>
+        <WeatherIcon condition={weather?.state ?? "cloudy"} size={20} />
+        <Text style={[font("500"), num, { fontSize: 16, color: c.text }]}>{temp != null ? degrees(temp) : "—"}</Text>
+        {indoor.length > 0 && <Text style={[font("400"), num, { fontSize: 16, color: c.muted }]}>· Casa {indoor.join(" / ")}</Text>}
+        <View style={{ opacity: 0.6 }}><ChevronRightIcon color={c.muted} /></View>
+      </Pressable>
+      {open && (
+        <Sheet title="Tiempo" onClose={() => setOpen(false)}>
+          <WeatherBody />
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+/** `.weather` card (wall panel layout); not used on phones. */
+export function WeatherCard() {
+  return (
+    <Card style={{ gap: 8, paddingVertical: 12, paddingHorizontal: 16 }}>
+      <WeatherBody />
+    </Card>
+  );
+}
+
+function WeatherBody() {
+  const { c } = useTheme();
+  const { weather, temp, today, nextHours, anyRain, nextDays, floors } = useWeather();
   const t = (size: number, color = c.text) => ({ fontSize: size, color });
 
   return (
-    <Card style={{ gap: 8, paddingVertical: 12, paddingHorizontal: 16 }}>
+    <View style={{ gap: 8 }}>
       <View style={{ flexDirection: "row", gap: 14 }}>
         <View style={{ justifyContent: "center", gap: 2, flexShrink: 0 }}>
           <Eyebrow>Exterior</Eyebrow>
@@ -98,6 +136,6 @@ export function WeatherCard() {
           ))}
         </View>
       )}
-    </Card>
+    </View>
   );
 }

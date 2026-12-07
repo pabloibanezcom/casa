@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { createApiClient } from "@casa/core";
 import { useAccessToken } from "@casa/core/react";
 import { dayLabel, time } from "@/lib/format";
+import { CalendarIcon } from "./icons";
+import { useNow } from "./useNow";
 
 interface CalendarEvent {
   id: string;
@@ -14,7 +16,7 @@ interface CalendarEvent {
 
 const REFRESH_MS = 10 * 60_000;
 
-export function Agenda() {
+function useAgenda() {
   const getAccessToken = useAccessToken();
   const api = useMemo(() => createApiClient({ baseUrl: "", getAccessToken }), [getAccessToken]);
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
@@ -35,10 +37,39 @@ export function Agenda() {
     };
   }, [api]);
 
+  return { events, failed };
+}
+
+const startOf = (e: CalendarEvent) => new Date(e.allDay ? `${e.start}T00:00` : e.start);
+
+/** The next event today: the next one with a time, else an all-day one. Null when there is none. */
+export function nextToday(events: CalendarEvent[] | null, now: Date) {
+  const today = (events ?? []).filter((e) => dayLabel(startOf(e)) === "Hoy");
+  return today.find((e) => !e.allDay && startOf(e) >= now) ?? today.find((e) => e.allDay) ?? null;
+}
+
+/** Phones: only the next event today, as a slim row; nothing when the day is clear. */
+export function AgendaNext() {
+  const { events } = useAgenda();
+  const now = useNow();
+  const next = nextToday(events, now);
+  if (!next) return null;
+  return (
+    <section aria-label="Próximo evento" className="card agenda-next">
+      <CalendarIcon />
+      <span className="event__time num">{next.allDay ? "Hoy" : time(startOf(next))}</span>
+      <span className="event__title">{next.title}</span>
+    </section>
+  );
+}
+
+/** Wall panel and desktop: the next events of the week. */
+export function Agenda() {
+  const { events, failed } = useAgenda();
   const groups = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
     for (const e of (events ?? []).slice(0, 8)) {
-      const label = dayLabel(new Date(e.allDay ? `${e.start}T00:00` : e.start));
+      const label = dayLabel(startOf(e));
       map.set(label, [...(map.get(label) ?? []), e]);
     }
     return [...map];

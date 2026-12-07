@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHA } from "@casa/core/react";
 import { font, useTheme } from "../theme";
-import { Agenda } from "./Agenda";
+import { AgendaNext } from "./Agenda";
 import { Clock } from "./Clock";
 import { HouseMode, ModeDock } from "./HouseMode";
 import { Cameras } from "./Cameras";
@@ -11,11 +11,11 @@ import { Climate } from "./Climate";
 import { Music } from "./Music";
 import { FloorTabs, RoomList, useFloors } from "./Rooms";
 import { StatusStrip } from "./StatusStrip";
-import { WeatherCard } from "./WeatherCard";
+import { WeatherLine } from "./WeatherCard";
 
 /**
- * The web panel's phone layout (below 600 px): one column with the clock, mode, weather and
- * agenda, then the status strip, the floor tabs (pinned while scrolling) and the selected tab:
+ * The web panel's phone layout (below 600 px): one column with the clock, a weather line, today's
+ * next event, the mode, then the status strip, the floor tabs (pinned while scrolling) and the selected tab:
  * a floor's rooms, climate, music or cameras.
  */
 export function Panel() {
@@ -37,11 +37,11 @@ export function Panel() {
       >
         <View style={{ gap: 14, marginBottom: 24 }}>
           <Clock />
+          <WeatherLine />
+          <AgendaNext />
           <View onLayout={(e) => { const { y, height } = e.nativeEvent.layout; modeBottom.current = 16 + y + height; }}>
             <HouseMode />
           </View>
-          <WeatherCard />
-          <Agenda />
           {status === "error" && <Text style={[font("400"), { color: c.warn }]}>{error ?? "Sin conexión con Home Assistant"}</Text>}
           <View style={{ marginTop: 10 }}><StatusStrip /></View>
         </View>

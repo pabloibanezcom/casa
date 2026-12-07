@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CONDITION_LABELS, domainOf } from "@casa/core";
 import { useEntities, useForecast, useHA } from "@casa/core/react";
 import { degrees } from "@/lib/format";
-import { FloorIcon, WeatherIcon } from "./icons";
+import { ChevronRightIcon, CloseIcon, FloorIcon, WeatherIcon } from "./icons";
 
-export function WeatherCard() {
+/** Outside now, the forecast and the indoor average per floor. Shared by the card, the phone line and its sheet. */
+function useWeather() {
   const { session } = useHA();
   const entities = useEntities();
   const weatherId = useMemo(() => Object.keys(entities).find((id) => domainOf(id) === "weather"), [entities]);
@@ -49,8 +50,56 @@ export function WeatherCard() {
     });
   }, [session, entities]);
 
+  return { weather, temp, today, nextHours, anyRain, nextDays, floors };
+}
+
+/** Wall panel and desktop: the full card in the aside. */
+export function WeatherCard() {
   return (
     <section aria-label="Tiempo" className="card weather">
+      <WeatherBody />
+    </section>
+  );
+}
+
+/** Phones: one line under the date ("☾ 9° · Casa 23,2° / 22,6°"); tap for the forecast. */
+export function WeatherLine() {
+  const { weather, temp, floors } = useWeather();
+  const [open, setOpen] = useState(false);
+  const indoor = floors.filter((f) => f.value != null).map((f) => degrees(f.value!, 1));
+  return (
+    <>
+      <button type="button" className="weather-line" aria-label="Ver el tiempo" onClick={() => setOpen(true)}>
+        <WeatherIcon condition={weather?.state ?? "cloudy"} size={20} />
+        <span className="weather-line__temp num">{temp != null ? degrees(temp) : "—"}</span>
+        {indoor.length > 0 && <span className="weather-line__indoor num">· Casa {indoor.join(" / ")}</span>}
+        <ChevronRightIcon />
+      </button>
+      {open && <WeatherSheet onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function WeatherSheet({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { ref.current?.showModal(); }, []);
+  return (
+    <dialog ref={ref} className="blind" aria-label="Tiempo" onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}>
+      <div className="blind__sheet">
+        <header className="blind__head">
+          <h3 className="blind__title">Tiempo</h3>
+          <button type="button" className="round-btn" aria-label="Cerrar" onClick={() => ref.current?.close()}><CloseIcon /></button>
+        </header>
+        <div className="weather weather--sheet"><WeatherBody /></div>
+      </div>
+    </dialog>
+  );
+}
+
+function WeatherBody() {
+  const { weather, temp, today, nextHours, anyRain, nextDays, floors } = useWeather();
+  return (
+    <>
       <div className="weather__top">
         <div className="weather__now">
           <div className="eyebrow">Exterior</div>
@@ -102,6 +151,6 @@ export function WeatherCard() {
           ))}
         </div>
       )}
-    </section>
+    </>
   );
 }
