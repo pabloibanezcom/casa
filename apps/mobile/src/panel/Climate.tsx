@@ -4,7 +4,7 @@ import { degrees, findClimateSystem, isHeating, PRESET_LABELS, type ClimateZone,
 import { useCallService, useEntities, useHA } from "@casa/core/react";
 import { AwayIcon, FlameIcon, LeafIcon, MinusIcon, PlusIcon, PowerIcon } from "../icons";
 import { alpha, font, mix, num, RADIUS, useTheme } from "../theme";
-import { Eyebrow } from "./ui";
+import { Eyebrow, Grid } from "./ui";
 import { useSetpoint } from "./useSetpoint";
 
 export function useClimateSystem() {
@@ -89,14 +89,12 @@ export function Climate() {
         {floors.map((f) => (
           <View key={f.id ?? "none"} accessibilityLabel={f.name}>
             <Eyebrow style={{ marginTop: 4, marginHorizontal: 4, marginBottom: 8 }}>{f.name}</Eyebrow>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+            <Grid columns={2} gap={10} align="flex-start">
               {f.zones.map(({ zone, name }) => (
-                <View key={zone.entityId} style={{ width: "48%", flexGrow: 1, height: openId === zone.entityId ? undefined : 104, zIndex: openId === zone.entityId ? 10 : 0 }}>
-                  <Zone zone={zone} name={name} entities={entities} open={openId === zone.entityId}
-                    onToggle={() => setOpenId((id) => (id === zone.entityId ? null : zone.entityId))} />
-                </View>
+                <Zone key={zone.entityId} zone={zone} name={name} entities={entities} open={openId === zone.entityId}
+                  onToggle={() => setOpenId((id) => (id === zone.entityId ? null : zone.entityId))} />
               ))}
-            </View>
+            </Grid>
           </View>
         ))}
       </View>
@@ -148,25 +146,25 @@ function Zone({ zone, name, entities, open, onToggle }: { zone: ClimateZone; nam
 
   return (
     <View style={{
-      minHeight: "100%", backgroundColor: c.surface, borderRadius: RADIUS, borderWidth: 1, overflow: "hidden",
+      backgroundColor: c.surface, borderRadius: RADIUS, borderWidth: 1, overflow: "hidden",
       borderColor: heating ? alpha(c.sun, 55) : open ? c.line : "transparent",
       ...(open ? { shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 12 } } : null),
     }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={onToggle}
         style={{ minHeight: 102, paddingVertical: 14, paddingHorizontal: 16, gap: 8, justifyContent: "space-between" }}>
-        <Text numberOfLines={1} style={[font("600"), { fontSize: 16, color: c.text }]}>{name}</Text>
+        <Text numberOfLines={1} style={[font("600"), { fontSize: 16, lineHeight: 20, color: c.text }]}>{name}</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: 8 }}>
-          <Text style={[font("300", true), num, { fontSize: 34, lineHeight: 36, letterSpacing: -0.7, color: c.text, opacity: off || unavailable ? 0.45 : 1 }]}>
+          <Text style={[font("300", true), num, { fontSize: 34, lineHeight: 34, letterSpacing: -0.7, color: c.text, opacity: off || unavailable ? 0.45 : 1 }]}>
             {Number.isFinite(current) ? degrees(current, 1) : "—"}
           </Text>
           <View style={{ alignItems: "flex-end", gap: 2, flexShrink: 1 }}>
             {!off && setpoint.value != null && (
-              <Text numberOfLines={1} style={[font("400"), num, { fontSize: 14, color: setpoint.pending ? c.accentText : c.muted }]}>→ {degrees(setpoint.value, 1)}</Text>
+              <Text numberOfLines={1} style={[font("400"), num, { fontSize: 14, lineHeight: 17, color: setpoint.pending ? c.accentText : c.muted }]}>→ {degrees(setpoint.value, 1)}</Text>
             )}
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               {heating && <FlameIcon size={14} color={c.sun} />}
               {eco && !heating && !off && <LeafIcon size={14} color={c.muted} />}
-              {state && <Text style={[font("400"), { fontSize: 13, color: stateColor }]}>{state}</Text>}
+              {state && <Text style={[font("400"), { fontSize: 13, lineHeight: 16, color: stateColor }]}>{state}</Text>}
             </View>
           </View>
         </View>

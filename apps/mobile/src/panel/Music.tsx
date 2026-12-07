@@ -9,7 +9,7 @@ import {
 import { useEntities, useHA } from "@casa/core/react";
 import { MusicIcon, NextIcon, PauseIcon, PlayIcon, RadioIcon, SearchIcon, SpeakerIcon } from "../icons";
 import { font, RADIUS, useTheme } from "../theme";
-import { Eyebrow } from "./ui";
+import { Eyebrow, Grid } from "./ui";
 
 type Source = "radio" | "spotify";
 const SPEAKERS_KEY = "casa.music.speakers";
@@ -74,7 +74,7 @@ export function Music() {
     <View style={{ gap: 12 }}>
       <View style={{ backgroundColor: c.surface, borderRadius: RADIUS, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }} accessibilityLabel="Altavoces">
         <Eyebrow>Altavoces</Eyebrow>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <Grid columns={2} gap={8}>
           {players.map((p) => {
             const on = speakers.includes(p.entity_id);
             const unavailable = p.state === "unavailable";
@@ -82,7 +82,7 @@ export function Music() {
             return (
               <Pressable key={p.entity_id} accessibilityRole="button" accessibilityState={{ selected: on, disabled: unavailable }} disabled={unavailable}
                 onPress={() => toggleSpeaker(p.entity_id)}
-                style={{ width: "48%", flexGrow: 1, minHeight: 56, paddingVertical: 8, paddingHorizontal: 12, gap: 10, flexDirection: "row", alignItems: "center", borderRadius: RADIUS, borderWidth: 1, borderColor: on ? "transparent" : c.line, backgroundColor: on ? c.accent : c.inset, opacity: unavailable ? 0.45 : 1 }}>
+                style={{ flexGrow: 1, minHeight: 56, paddingVertical: 8, paddingHorizontal: 12, gap: 10, flexDirection: "row", alignItems: "center", borderRadius: RADIUS, borderWidth: 1, borderColor: on ? "transparent" : c.line, backgroundColor: on ? c.accent : c.inset, opacity: unavailable ? 0.45 : 1 }}>
                 <View style={{ opacity: on ? 0.8 : 1 }}><SpeakerIcon color={ink} /></View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text numberOfLines={1} style={[font("600"), { fontSize: 14, color: on ? c.accentInk : c.text2 }]}>{name(p)}</Text>
@@ -91,7 +91,7 @@ export function Music() {
               </Pressable>
             );
           })}
-        </View>
+        </Grid>
         {speakers.length > 1 && <Text style={[font("400"), { fontSize: 13, color: c.muted }]}>Sonará en {speakers.length} altavoces a la vez, sincronizados.</Text>}
       </View>
 
@@ -267,10 +267,10 @@ function Browser({ source, onSource, onPlay }: { source: Source; onSource: (s: S
         {items?.map((group) => (
           <View key={group.title} style={{ gap: 8 }}>
             <Eyebrow>{group.title}</Eyebrow>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+            <Grid columns={3} gap={10}>
               {group.items.map((item) => (
                 <Pressable key={item.uri} accessibilityRole="button" accessibilityLabel={`Reproducir ${item.name}`} onPress={() => onPlay(item)}
-                  style={{ width: "31%", flexGrow: 0, gap: 6 }}>
+                  style={{ gap: 6 }}>
                   <View style={{ aspectRatio: 1, borderRadius: RADIUS, overflow: "hidden", backgroundColor: item.media_type === "radio" && item.image ? "#fff" : c.inset, alignItems: "center", justifyContent: "center" }}>
                     {item.image
                       ? <Image source={{ uri: item.image }} style={item.media_type === "radio" ? { width: "72%", height: "72%" } : { width: "100%", height: "100%" }} resizeMode={item.media_type === "radio" ? "contain" : "cover"} />
@@ -280,7 +280,7 @@ function Browser({ source, onSource, onPlay }: { source: Source; onSource: (s: S
                   {item.artists?.length ? <Text numberOfLines={1} style={[font("400"), { fontSize: 12, color: c.muted }]}>{item.artists.map((a) => a.name).join(", ")}</Text> : null}
                 </Pressable>
               ))}
-            </View>
+            </Grid>
           </View>
         ))}
       </View>

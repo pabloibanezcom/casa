@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { CloseIcon } from "../icons";
 import { font, RADIUS, useTheme } from "../theme";
@@ -65,3 +65,20 @@ const styles = StyleSheet.create({
   },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
 });
+
+/** CSS `grid-template-columns: repeat(n, 1fr)`: equal columns, each row as tall as its tallest cell, a short last row stays aligned. */
+export function Grid({ columns, gap, align, children }: { columns: number; gap: number; align?: "stretch" | "flex-start"; children: ReactNode }) {
+  const cells = Children.toArray(children);
+  const rows: ReactNode[][] = [];
+  for (let i = 0; i < cells.length; i += columns) rows.push(cells.slice(i, i + columns));
+  return (
+    <View style={{ gap }}>
+      {rows.map((row, r) => (
+        <View key={r} style={{ flexDirection: "row", gap, alignItems: align ?? "stretch" }}>
+          {row.map((cell, i) => <View key={isValidElement(cell) && cell.key != null ? cell.key : i} style={{ flex: 1, minWidth: 0 }}>{cell}</View>)}
+          {Array.from({ length: columns - row.length }, (_, i) => <View key={`pad${i}`} style={{ flex: 1 }} />)}
+        </View>
+      ))}
+    </View>
+  );
+}

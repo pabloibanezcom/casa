@@ -27,17 +27,17 @@ export function Panel() {
   const [dock, setDock] = useState(false);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: insets.bottom + 96 }}
+        contentContainerStyle={{ paddingTop: 16, paddingHorizontal: 16, paddingBottom: insets.bottom + 96 }}
         stickyHeaderIndices={[1]}
         scrollEventThrottle={32}
         onScroll={(e) => setDock(e.nativeEvent.contentOffset.y > modeBottom.current)}
       >
         <View style={{ gap: 14, marginBottom: 24 }}>
           <Clock />
-          <View onLayout={(e) => { const { y, height } = e.nativeEvent.layout; modeBottom.current = insets.top + 16 + y + height; }}>
+          <View onLayout={(e) => { const { y, height } = e.nativeEvent.layout; modeBottom.current = 16 + y + height; }}>
             <HouseMode />
           </View>
           <WeatherCard />
