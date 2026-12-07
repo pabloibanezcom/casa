@@ -151,6 +151,15 @@ h2 { margin: 0; }
 .indoor__row svg { flex-shrink: 0; }
 .indoor__name { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .indoor__value { font-size: 18px; font-weight: 500; color: var(--text); }
+/* Phones: the weather as one line under the date; tap opens the full card in a sheet. */
+.weather-line {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: -8px 0 0; padding: 0 4px;
+  border: 0; background: none; font: inherit; font-size: 16px; color: var(--muted); cursor: pointer;
+}
+.weather-line svg:first-child { width: 20px; height: 20px; flex-shrink: 0; }
+.weather-line__temp { color: var(--text); font-weight: 500; }
+.weather-line > svg:last-child { opacity: 0.6; }
+.weather--sheet { padding: 0; }
 .hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
 .hour { display: flex; flex-direction: column; align-items: center; gap: 0; }
 .hour__t { font-size: 13px; color: var(--muted); }
@@ -164,6 +173,10 @@ h2 { margin: 0; }
 
 /* Agenda */
 .agenda { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; overflow: hidden; padding: 14px 16px; }
+/* Phones: only today's next event, as a slim row. */
+.agenda-next { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-width: 0; }
+.agenda-next > svg { color: var(--accent-text); flex-shrink: 0; }
+.agenda-next .event__time { width: auto; color: var(--accent-text); }
 .agenda__day { margin-top: 6px; }
 .agenda__day:first-child { margin-top: 0; }
 .event { display: flex; gap: 12px; align-items: baseline; }

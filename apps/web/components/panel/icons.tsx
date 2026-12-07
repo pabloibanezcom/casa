@@ -123,6 +123,12 @@ export const ShieldOffIcon = ({ size = 20 }: P) => (
 export const CameraIcon = ({ size = 20 }: P) => (
   <svg {...base(size)}><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-1.6h6.6L16.5 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" /><circle cx="12" cy="12.5" r="3.2" /></svg>
 );
+export const CalendarIcon = ({ size = 18 }: P) => (
+  <svg {...base(size)}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></svg>
+);
+export const ChevronRightIcon = ({ size = 16 }: P) => (
+  <svg {...base(size)}><path d="m9 6 6 6-6 6" /></svg>
+);
 export const ChevronUpIcon = ({ size = 20 }: P) => (
   <svg {...base(size)}><path d="m6 15 6-6 6 6" /></svg>
 );
@@ -257,4 +263,8 @@ export const RadioIcon = ({ size = 18 }: P) => (
 );
 export const SearchIcon = ({ size = 18 }: P) => (
   <svg {...base(size)}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+);
+/** Front door with its handle (open the latch). */
+export const DoorIcon = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18" /><circle cx="14.5" cy="12.5" r="0.8" fill="currentColor" /></svg>
 );

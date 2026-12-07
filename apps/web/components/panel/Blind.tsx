@@ -1,27 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { HassEntity } from "@casa/core";
+import { BLIND_PRESETS, blindPosition, blindPresetLabel, blindStatusText, COVER_SET_POSITION, COVER_STOP, coverHas, type HassEntity } from "@casa/core";
 import { useCallService } from "@casa/core/react";
 import { BlindIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, StopIcon } from "./icons";
 
-// HA cover feature bits.
-const SET_POSITION = 4;
-const STOP = 8;
 const COMMIT_DELAY = 350;
-const PRESETS = [0, 25, 50, 75, 100];
-
-const has = (e: HassEntity, bit: number) => (Number(e.attributes.supported_features ?? 0) & bit) !== 0;
-
-/**
- * How open the blind is, 0–100. Falls back to open/closed when it doesn't report a position.
- * Some devices (Tuya curtain switches, for one) report it the wrong way round, so it can be inverted per blind.
- */
-export function blindPosition(e: HassEntity, inverted = false): number {
-  const p = e.attributes.current_position;
-  const raw = typeof p === "number" && Number.isFinite(p) ? Math.max(0, Math.min(100, Math.round(p))) : e.state === "closed" ? 0 : 100;
-  return inverted ? 100 - raw : raw;
-}
+const PRESETS = BLIND_PRESETS;
+const SET_POSITION = COVER_SET_POSITION;
+const STOP = COVER_STOP;
+const has = coverHas;
+const statusText = blindStatusText;
+export { blindPosition };
 
 const invertKey = (id: string) => `casa.blind.inverted.${id}`;
 /** Blinds that report their position backwards, e.g. NEXT_PUBLIC_INVERTED_COVERS="cover.salon". The switch in the panel overrides it per device. */
@@ -41,15 +31,6 @@ function useInverted(entityId: string) {
     setInverted(next);
   };
   return [inverted, toggle] as const;
-}
-
-function statusText(e: HassEntity, position: number) {
-  if (e.state === "unavailable") return "Sin conexión";
-  if (e.state === "opening") return "Abriendo…";
-  if (e.state === "closing") return "Cerrando…";
-  if (position === 0) return "Cerrada";
-  if (position === 100) return "Abierta";
-  return `Abierta al ${position} %`;
 }
 
 /** The room-card pill for a blind: the fill shows how open it is, tapping opens the full control. */
@@ -132,7 +113,7 @@ function BlindDialog({ entity, label, inverted, onToggleInverted, onClose }: {
     void callService("cover", service, {}, target);
   };
 
-  const presetLabel = (p: number) => (p === 0 ? "Cerrada" : p === 100 ? "Abierta" : `${p} %`);
+  const presetLabel = blindPresetLabel;
 
   return (
     <dialog

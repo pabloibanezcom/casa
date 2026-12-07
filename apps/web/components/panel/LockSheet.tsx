@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { domainOf, type HassEntity } from "@casa/core";
 import { useCallService, useEntities, useHA } from "@casa/core/react";
-import { CloseIcon, LockIcon, LockOpenIcon } from "./icons";
+import { CloseIcon, DoorIcon, LockIcon, LockOpenIcon } from "./icons";
 
 const CONFIRM_MS = 4000;
 const LOW_BATTERY = 30;
@@ -132,9 +132,3 @@ function Action({ icon, label, sub, armed, disabled, onClick }: { icon: ReactNod
     </button>
   );
 }
-
-const DoorIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18" /><circle cx="14.5" cy="12.5" r="0.8" fill="currentColor" />
-  </svg>
-);

@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#1a1f26",
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -17,6 +17,14 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.pabloibanez.casa"
     },
-    "plugins": ["expo-secure-store", "expo-web-browser"]
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Casa usa Face ID para guardar el PIN de la alarma."
+        }
+      ],
+      "expo-web-browser"
+    ]
   }
 }
