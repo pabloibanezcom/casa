@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { domainOf, type HassEntity } from "@casa/core";
+import { cameraName, cameraSnapshotUrl, cameraStreamUrl, domainOf, isSd, type HassEntity } from "@casa/core";
 import { useEntities, useHA } from "@casa/core/react";
 import { CameraIcon, CloseIcon } from "./icons";
 
 const SNAPSHOT_EVERY = 8_000;
 
-/** Tapo exposes one entity per stream quality ("… HD stream" / "… SD stream"). Only the HD ones are wanted. */
-export const isSd = (e: HassEntity) => /(^|[\s_.])sd([\s_.]|$)/i.test(`${e.entity_id} ${e.attributes.friendly_name ?? ""}`);
+export { isSd, cameraName };
 
 export function useCameras(): HassEntity[] {
   const entities = useEntities();
@@ -19,18 +18,6 @@ export function useCameras(): HassEntity[] {
         .sort((a, b) => cameraName(a).localeCompare(cameraName(b), "es")),
     [entities],
   );
-}
-
-/** "Camara_Andres HD stream" → "Andres". */
-export function cameraName(e: HassEntity) {
-  const full = String(e.attributes.friendly_name ?? e.entity_id).replace(/_/g, " ").trim();
-  const short = full
-    .replace(/\b(hd|stream|streaming)\b/gi, " ")
-    .replace(/^c[aá]mara\s+/i, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const name = short || full;
-  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 function useHassUrl() {
@@ -70,8 +57,7 @@ function CameraTile({ camera, tick, onOpen }: { camera: HassEntity; tick: number
   const hassUrl = useHassUrl();
   const [failed, setFailed] = useState(false);
   const offline = camera.state === "unavailable";
-  const pic = camera.attributes.entity_picture as string | undefined;
-  const src = pic && !offline ? `${pic.startsWith("http") ? pic : `${hassUrl}${pic}`}${pic.includes("?") ? "&" : "?"}_=${tick}` : null;
+  const src = cameraSnapshotUrl(camera, hassUrl, tick);
 
   useEffect(() => setFailed(false), [tick]);
 
@@ -98,9 +84,8 @@ export function CameraDialog({ camera, onClose }: { camera: HassEntity; onClose:
   const hassUrl = useHassUrl();
   const ref = useRef<HTMLDialogElement>(null);
   const [failed, setFailed] = useState(false);
-  const token = camera.attributes.access_token as string | undefined;
   // Fixed when the dialog opens: HA rotates the token, but a running stream keeps going.
-  const [streamSrc] = useState(() => `${hassUrl}/api/camera_proxy_stream/${camera.entity_id}${token ? `?token=${token}` : ""}`);
+  const [streamSrc] = useState(() => cameraStreamUrl(camera, hassUrl));
 
   useEffect(() => {
     ref.current?.showModal();

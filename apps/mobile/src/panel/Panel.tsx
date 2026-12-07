@@ -6,19 +6,23 @@ import { font, useTheme } from "../theme";
 import { Agenda } from "./Agenda";
 import { Clock } from "./Clock";
 import { HouseMode, ModeDock } from "./HouseMode";
+import { Cameras } from "./Cameras";
+import { Climate } from "./Climate";
+import { Music } from "./Music";
 import { FloorTabs, RoomList, useFloors } from "./Rooms";
 import { StatusStrip } from "./StatusStrip";
 import { WeatherCard } from "./WeatherCard";
 
 /**
  * The web panel's phone layout (below 600 px): one column with the clock, mode, weather and
- * agenda, then the status strip, the floor tabs (pinned while scrolling) and the rooms.
+ * agenda, then the status strip, the floor tabs (pinned while scrolling) and the selected tab:
+ * a floor's rooms, climate, music or cameras.
  */
 export function Panel() {
   const { c } = useTheme();
   const { status, error } = useHA();
   const insets = useSafeAreaInsets();
-  const { floors, floor, select } = useFloors();
+  const tabs = useFloors();
   const modeBottom = useRef(Infinity);
   const [dock, setDock] = useState(false);
 
@@ -41,8 +45,10 @@ export function Panel() {
           {status === "error" && <Text style={[font("400"), { color: c.warn }]}>{error ?? "Sin conexión con Home Assistant"}</Text>}
           <View style={{ marginTop: 10 }}><StatusStrip /></View>
         </View>
-        <FloorTabs floors={floors} floor={floor} select={select} />
-        <View style={{ marginTop: 12 }}><RoomList floor={floor} /></View>
+        <FloorTabs {...tabs} />
+        <View style={{ marginTop: 12 }}>
+          {tabs.view === "cameras" ? <Cameras /> : tabs.view === "music" ? <Music /> : tabs.view === "climate" ? <Climate /> : <RoomList floor={tabs.floor} />}
+        </View>
       </ScrollView>
       <ModeDock visible={dock} bottom={insets.bottom} />
     </View>

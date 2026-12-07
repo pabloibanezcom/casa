@@ -1,18 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { HassEntity } from "@casa/core";
+import { LIGHT_PRESETS, lightLevel, type HassEntity } from "@casa/core";
 import { useCallService } from "@casa/core/react";
 import { CloseIcon, PowerIcon } from "./icons";
 
 const COMMIT_DELAY = 300;
-const PRESETS = [10, 25, 50, 75, 100];
-
-/** Brightness 0–100 as HA reports it (0 when off). */
-const levelOf = (e: HassEntity) => {
-  const b = e.attributes.brightness;
-  return e.state === "on" && typeof b === "number" ? Math.max(1, Math.round((b / 255) * 100)) : e.state === "on" ? 100 : 0;
-};
+const PRESETS = LIGHT_PRESETS;
+const levelOf = lightLevel;
 
 /** Long-press popup for a dimmable light: big slider, quick levels and on/off. */
 export function LightDialog({ entity, label, onClose }: { entity: HassEntity; label: string; onClose: () => void }) {

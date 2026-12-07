@@ -6,6 +6,7 @@ import { LockIcon, LockOpenIcon, ShieldIcon, ShieldOffIcon } from "../icons";
 import { font, mix, alpha, RADIUS, useTheme } from "../theme";
 import { AlarmSheet } from "./AlarmSheet";
 import { LockSheet } from "./LockSheet";
+import { MusicStatusCard, useActivePlayers } from "./Music";
 import { useNow } from "./useNow";
 
 /** `.strip`: "what's happening now". On phones the cards stack in one column. */
@@ -16,7 +17,9 @@ export function StatusStrip() {
   const appliances = useMemo(() => (session ? findAppliances(session.registries) : []), [session]);
   const lock = useMemo(() => Object.values(entities).find((e) => domainOf(e.entity_id) === "lock"), [entities]);
   const alarm = useMemo(() => Object.values(entities).find((e) => domainOf(e.entity_id) === "alarm_control_panel"), [entities]);
-  const slots = Math.max(1, 3 - (lock ? 1 : 0) - (alarm ? 1 : 0));
+  const players = useActivePlayers();
+  const player = players.length > 0;
+  const slots = Math.max(1, 3 - (lock ? 1 : 0) - (alarm ? 1 : 0) - (player ? 1 : 0));
   const active = appliances
     .map((a) => ({ a, status: applianceStatus(a, entities) }))
     .filter(({ status }) => status.kind !== "idle")
@@ -25,8 +28,9 @@ export function StatusStrip() {
 
   return (
     <View style={{ gap: 10 }} accessibilityLabel="En marcha">
+      {player && <MusicStatusCard players={players} />}
       {active.map(({ a, status }) => <ApplianceCard key={a.deviceId} name={a.name} status={status} now={now} />)}
-      {active.length === 0 && (
+      {active.length === 0 && !player && (
         <StatusCard>
           <Title>Electrodomésticos</Title>
           <Sub>Nada en marcha</Sub>

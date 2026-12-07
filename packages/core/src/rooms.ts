@@ -9,6 +9,8 @@ export interface RoomGroup {
   id: string;
   name: string;
   entityIds: string[];
+  /** Cameras assigned to this area in HA (filter out SD duplicates when rendering). */
+  cameraIds: string[];
 }
 
 export interface FloorGroup {
@@ -47,6 +49,11 @@ export function groupByFloor(reg: Registries, entityAreas: Map<string, string>, 
     byArea.set(areaId, [...(byArea.get(areaId) ?? []), entityId]);
   }
 
+  const camerasByArea = new Map<string, string[]>();
+  for (const [entityId, areaId] of entityAreas) {
+    if (domainOf(entityId) === "camera") camerasByArea.set(areaId, [...(camerasByArea.get(areaId) ?? []), entityId]);
+  }
+
   const floors = [...reg.floors].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
   return [...floors.map((f) => ({ id: f.floor_id, name: f.name, icon: f.icon ?? null })), { id: "", name: "Otras", icon: "mdi:fence" }]
     .map((f) => ({
@@ -60,6 +67,7 @@ export function groupByFloor(reg: Registries, entityAreas: Map<string, string>, 
           entityIds: byArea
             .get(a.area_id)!
             .sort((x, y) => opts.domains.indexOf(domainOf(x)) - opts.domains.indexOf(domainOf(y)) || x.localeCompare(y)),
+          cameraIds: camerasByArea.get(a.area_id) ?? [],
         })),
     }))
     .filter((f) => f.rooms.length > 0);
