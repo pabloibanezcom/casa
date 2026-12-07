@@ -80,3 +80,32 @@ export const PRESET_LABELS: Record<string, string> = {
   sleep: "Noche",
   boost: "Boost",
 };
+
+export interface FloorTemperature {
+  id: string;
+  name: string;
+  /** Average current_temperature of the floor's thermostats, null without readings. */
+  value: number | null;
+  count: number;
+}
+
+/**
+ * Indoor temperature per floor (lowest level first): the average of the
+ * thermostats on it. Uses the same zones as the climate tab, so both agree.
+ */
+export function floorTemperatures(reg: Registries, entities: HassEntities): FloorTemperature[] {
+  const areaFloor = new Map(reg.areas.map((a) => [a.area_id, a.floor_id]));
+  const readings = new Map<string, number[]>();
+  for (const zone of findClimateSystem(reg).zones) {
+    const floorId = zone.areaId ? areaFloor.get(zone.areaId) : null;
+    const value = Number(entities[zone.entityId]?.attributes.current_temperature);
+    if (!floorId || !Number.isFinite(value)) continue;
+    readings.set(floorId, [...(readings.get(floorId) ?? []), value]);
+  }
+  return [...reg.floors]
+    .sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
+    .map((f) => {
+      const values = readings.get(f.floor_id) ?? [];
+      return { id: f.floor_id, name: f.name, value: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null, count: values.length };
+    });
+}

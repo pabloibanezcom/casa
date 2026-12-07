@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { CONDITION_LABELS, domainOf } from "@casa/core";
+import { CONDITION_LABELS, domainOf, floorTemperatures } from "@casa/core";
 import { useEntities, useForecast, useHA } from "@casa/core/react";
 import { degrees } from "@/lib/format";
 import { FloorIcon, WeatherIcon } from "./icons";
@@ -22,32 +22,8 @@ export function WeatherCard() {
   const nextDays = daily.filter((d) => new Date(d.datetime).toDateString() !== todayKey && Date.parse(d.datetime) > Date.now()).slice(0, 4);
   const temp = weather?.attributes.temperature as number | undefined;
 
-  // Indoor: average current_temperature of thermostats, per floor.
-  const floors = useMemo(() => {
-    if (!session) return [];
-    const { registries, entityAreas } = session;
-    const areaFloor = new Map(registries.areas.map((a) => [a.area_id, a.floor_id]));
-    const readings = new Map<string, number[]>();
-    for (const [entityId, areaId] of entityAreas) {
-      if (domainOf(entityId) !== "climate") continue;
-      const floorId = areaFloor.get(areaId);
-      const value = Number(entities[entityId]?.attributes.current_temperature);
-      if (!floorId) continue;
-      const list = readings.get(floorId) ?? [];
-      if (Number.isFinite(value)) list.push(value);
-      readings.set(floorId, list);
-    }
-    const sorted = [...registries.floors].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
-    return sorted.slice(0, 2).map((f) => {
-      const values = readings.get(f.floor_id) ?? [];
-      return {
-        id: f.floor_id,
-        name: f.name,
-        value: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null,
-        count: values.length,
-      };
-    });
-  }, [session, entities]);
+  // Indoor: average current_temperature of the thermostats, per floor (the first two).
+  const floors = useMemo(() => (session ? floorTemperatures(session.registries, entities).slice(0, 2) : []), [session, entities]);
 
   return (
     <section aria-label="Tiempo" className="card weather">
