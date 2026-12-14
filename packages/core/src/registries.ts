@@ -21,6 +21,8 @@ export interface DeviceEntry {
   area_id: string | null;
   manufacturer: string | null;
   model: string | null;
+  /** Set on sub-devices, e.g. each channel of a multi-gang Tuya switch ("Canal1", "Canal2"). */
+  parent_device_id?: string | null;
 }
 
 export interface EntityEntry {
@@ -52,9 +54,36 @@ export async function fetchRegistries(conn: Connection): Promise<Registries> {
   return { floors, areas, devices, entities };
 }
 
-/** An entity's area is its own override, falling back to its device's area. */
+/** A device's area, falling back to its parent's: HA leaves sub-devices without one. */
+export function resolveDeviceArea(reg: Registries): Map<string, string | null> {
+  const byId = new Map(reg.devices.map((d) => [d.id, d]));
+  const areaOf = (id: string, depth = 0): string | null => {
+    const d = byId.get(id);
+    if (!d) return null;
+    if (d.area_id || !d.parent_device_id || depth > 4) return d.area_id;
+    return areaOf(d.parent_device_id, depth + 1);
+  };
+  return new Map(reg.devices.map((d) => [d.id, areaOf(d.id)]));
+}
+
+/**
+ * HA puts a sub-device's own name in front of its entities' names ("Canal2 Luz entrada").
+ * Those default channel names say nothing, so map each such entity to the prefix to drop.
+ * A sub-device renamed in HA keeps its name.
+ */
+export function subDeviceNamePrefixes(reg: Registries): Map<string, string> {
+  const prefix = new Map(reg.devices.filter((d) => d.parent_device_id && !d.name_by_user && d.name).map((d) => [d.id, `${d.name} `]));
+  const result = new Map<string, string>();
+  for (const e of reg.entities) {
+    const p = e.device_id ? prefix.get(e.device_id) : undefined;
+    if (p) result.set(e.entity_id, p);
+  }
+  return result;
+}
+
+/** An entity's area is its own override, falling back to its device's area (or its parent device's). */
 export function resolveEntityArea(reg: Registries): Map<string, string> {
-  const deviceArea = new Map(reg.devices.map((d) => [d.id, d.area_id]));
+  const deviceArea = resolveDeviceArea(reg);
   const result = new Map<string, string>();
   for (const e of reg.entities) {
     if (e.disabled_by || e.hidden_by || e.entity_category) continue;
