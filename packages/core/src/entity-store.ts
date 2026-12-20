@@ -7,6 +7,8 @@ import { subscribeEntities, type Connection, type HassEntities, type HassEntity 
  * tablet (Snapdragon 680).
  */
 export interface EntityStore {
+  /** Resolves once the first full set of states has arrived. */
+  ready: Promise<void>;
   getSnapshot(): HassEntities;
   subscribe(listener: () => void): () => void;
   destroy(): void;
@@ -19,6 +21,8 @@ export interface EntityStore {
 export function createEntityStore(connection: Connection, namePrefixes: ReadonlyMap<string, string> = new Map()): EntityStore {
   let entities: HassEntities = {};
   const listeners = new Set<() => void>();
+  let markReady!: () => void;
+  const ready = new Promise<void>((resolve) => (markReady = resolve));
   // Renamed copies, cached per HA object so unchanged entities keep their identity.
   const renamed = new WeakMap<HassEntity, HassEntity>();
   const rename = (e: HassEntity, prefix: string) => {
@@ -38,10 +42,12 @@ export function createEntityStore(connection: Connection, namePrefixes: Readonly
       for (const [id, prefix] of namePrefixes) if (next[id]) next[id] = rename(next[id], prefix);
     }
     entities = next;
+    markReady();
     listeners.forEach((l) => l());
   });
 
   return {
+    ready,
     getSnapshot: () => entities,
     subscribe(listener) {
       listeners.add(listener);

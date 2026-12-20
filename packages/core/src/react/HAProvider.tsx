@@ -43,6 +43,8 @@ function getSession(hassUrl: string, tokenStore: TokenStore, connect: HAConnecto
       const { auth, connection } = await connect(hassUrl, tokenStore);
       const registries = await fetchRegistries(connection);
       const store = createEntityStore(connection, subDeviceNamePrefixes(registries));
+      // Panels assume a registry entity has its state; don't render before the first states arrive.
+      await store.ready;
       return { auth, connection, store, registries, entityAreas: resolveEntityArea(registries) };
     })();
     pending.catch(() => sessions.delete(hassUrl));

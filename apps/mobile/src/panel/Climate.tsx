@@ -90,7 +90,7 @@ export function Climate() {
           <View key={f.id ?? "none"} accessibilityLabel={f.name}>
             <Eyebrow style={{ marginTop: 4, marginHorizontal: 4, marginBottom: 8 }}>{f.name}</Eyebrow>
             <Grid columns={2} gap={10} align="flex-start">
-              {f.zones.map(({ zone, name }) => (
+              {f.zones.map(({ zone, name }) => entities[zone.entityId] && (
                 <Zone key={zone.entityId} zone={zone} name={name} entities={entities} open={openId === zone.entityId}
                   onToggle={() => setOpenId((id) => (id === zone.entityId ? null : zone.entityId))} />
               ))}
