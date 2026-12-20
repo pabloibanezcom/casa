@@ -1,5 +1,5 @@
 import type { HassEntities, HassEntity } from "home-assistant-js-websocket";
-import type { Registries } from "./registries";
+import { resolveDeviceArea, type Registries } from "./registries";
 
 /**
  * Climate zones and system-wide controls, discovered from the registries.
@@ -22,7 +22,7 @@ export interface ClimateSystem {
 }
 
 export function findClimateSystem(reg: Registries): ClimateSystem {
-  const deviceArea = new Map(reg.devices.map((d) => [d.id, d.area_id]));
+  const deviceArea = resolveDeviceArea(reg);
   const byDevice = new Map<string, typeof reg.entities>();
   for (const e of reg.entities) {
     if (!e.device_id || e.disabled_by) continue;

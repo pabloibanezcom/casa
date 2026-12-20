@@ -7,7 +7,7 @@ export type HAConnector = (hassUrl: string, tokenStore: TokenStore) => Promise<{
 
 const webConnector: HAConnector = (hassUrl, tokenStore) => connectToHA({ hassUrl, tokenStore });
 import { createEntityStore, type EntityStore } from "../entity-store";
-import { fetchRegistries, resolveEntityArea, type Registries } from "../registries";
+import { fetchRegistries, resolveEntityArea, subDeviceNamePrefixes, type Registries } from "../registries";
 
 export type HAStatus = "connecting" | "connected" | "reconnecting" | "error";
 
@@ -41,8 +41,10 @@ function getSession(hassUrl: string, tokenStore: TokenStore, connect: HAConnecto
   if (!pending) {
     pending = (async () => {
       const { auth, connection } = await connect(hassUrl, tokenStore);
-      const store = createEntityStore(connection);
       const registries = await fetchRegistries(connection);
+      const store = createEntityStore(connection, subDeviceNamePrefixes(registries));
+      // Panels assume a registry entity has its state; don't render before the first states arrive.
+      await store.ready;
       return { auth, connection, store, registries, entityAreas: resolveEntityArea(registries) };
     })();
     pending.catch(() => sessions.delete(hassUrl));

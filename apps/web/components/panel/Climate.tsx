@@ -118,7 +118,7 @@ export function Climate() {
           <section key={f.id ?? "none"} aria-label={f.name}>
             <h2 className="eyebrow climate__floor">{f.name}</h2>
             <div className="zones">
-              {f.zones.map(({ zone, name }) => (
+              {f.zones.map(({ zone, name }) => entities[zone.entityId] && (
                 <Zone
                   key={zone.entityId}
                   zone={zone}
