@@ -132,6 +132,9 @@ export const CameraIcon = ({ size = 20, color }: P) => (
 export const CalendarIcon = ({ size = 18, color }: P) => (
   <Svg {...base(size, color)}><Rect x="4" y="5" width="16" height="15" rx="2" /><Path d="M4 10h16M8 3v4M16 3v4" /></Svg>
 );
+export const ChevronLeftIcon = ({ size = 16, color }: P) => (
+  <Svg {...base(size, color)}><Path d="m15 6-6 6 6 6" /></Svg>
+);
 export const ChevronRightIcon = ({ size = 16, color }: P) => (
   <Svg {...base(size, color)}><Path d="m9 6 6 6-6 6" /></Svg>
 );

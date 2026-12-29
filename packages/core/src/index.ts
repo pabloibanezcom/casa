@@ -7,6 +7,7 @@ export * from "./weather";
 export * from "./appliances";
 export * from "./climate";
 export * from "./modes";
+export * from "./vacation";
 export * from "./rooms";
 export * from "./security";
 export * from "./format";

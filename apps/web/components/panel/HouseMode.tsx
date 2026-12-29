@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { houseModeKey, type HouseModeKey } from "@casa/core";
+import { useVacation } from "@casa/core/react";
 import { useModeEntity } from "./modeMock";
 import { AwayDoorIcon, HomeIcon, MoonIcon, SuitcaseIcon, SunIcon, SunsetIcon } from "./icons";
+import { VacationNote, VacationSheet } from "./Vacation";
 
 const ICONS: Record<HouseModeKey, ComponentType<{ size?: number }>> = {
   day: SunIcon,
@@ -25,6 +27,9 @@ export function useHouseMode(): HouseModeKey | null {
 /** Mode selector. Renders nothing until the helpers exist in HA. */
 export function HouseMode() {
   const { entity: mode, mocked, select } = useModeEntity();
+  const vacation = useVacation();
+  /** The vacation option being set up: choosing it asks for the return date first. */
+  const [planning, setPlanning] = useState<string | null>(null);
   const cardRef = useRef<HTMLElement>(null);
   const [cardHidden, setCardHidden] = useState(false);
 
@@ -40,6 +45,11 @@ export function HouseMode() {
   if (!mode) return null;
   const options = (mode.attributes.options as string[] | undefined) ?? [];
   const unavailable = mode.state === "unavailable";
+  const vacationOption = options.find((o) => houseModeKey(o) === "vacation");
+  const choose = (option: string) => {
+    if (option === vacationOption && vacation.available) return setPlanning(option);
+    if (mode.state !== option) void select(option);
+  };
 
   const modeButtons = (variant: "card" | "dock") =>
     options.map((option) => {
@@ -53,7 +63,7 @@ export function HouseMode() {
           aria-checked={selected}
           className={variant === "dock" ? "mode-dock__item" : "mode"}
           disabled={unavailable}
-          onClick={() => !selected && void select(option)}
+          onClick={() => choose(option)}
         >
           <Icon size={20} />
           <span>{option}</span>
@@ -68,6 +78,7 @@ export function HouseMode() {
         <div className="house-mode__options" role="radiogroup" aria-label="Modo">
           {modeButtons("card")}
         </div>
+        {vacation.active && vacationOption && <VacationNote vacation={vacation} onEdit={() => setPlanning(vacationOption)} />}
       </section>
 
       {/* Only shown on phones (CSS) and only while the card is off screen. */}
@@ -76,6 +87,8 @@ export function HouseMode() {
           {modeButtons("dock")}
         </div>
       </nav>
+
+      {planning && <VacationSheet option={planning} vacation={vacation} onClose={() => setPlanning(null)} />}
     </>
   );
 }
