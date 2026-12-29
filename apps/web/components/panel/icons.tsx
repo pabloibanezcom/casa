@@ -126,6 +126,9 @@ export const CameraIcon = ({ size = 20 }: P) => (
 export const CalendarIcon = ({ size = 18 }: P) => (
   <svg {...base(size)}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></svg>
 );
+export const ChevronLeftIcon = ({ size = 16 }: P) => (
+  <svg {...base(size)}><path d="m15 6-6 6 6 6" /></svg>
+);
 export const ChevronRightIcon = ({ size = 16 }: P) => (
   <svg {...base(size)}><path d="m9 6 6 6-6 6" /></svg>
 );
