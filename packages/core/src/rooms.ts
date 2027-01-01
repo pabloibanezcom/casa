@@ -246,5 +246,5 @@ export function summarizeFloor(floor: FloorGroup, entities: Record<string, HassE
   return { lights, rooms, temperature: temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : null };
 }
 
-/** "3 luces", "1 luz", "Luces apagadas". */
-export const lightsText = (n: number) => (n === 0 ? "Luces apagadas" : n === 1 ? "1 luz" : `${n} luces`);
+/** "3 luces", "1 luz", "0 luces". */
+export const lightsText = (n: number) => (n === 1 ? "1 luz" : `${n} luces`);
