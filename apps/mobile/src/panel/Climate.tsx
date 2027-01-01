@@ -154,7 +154,8 @@ function Zone({ zone, name, entities, open, onToggle }: { zone: ClimateZone; nam
         style={{ minHeight: 102, paddingVertical: 14, paddingHorizontal: 16, gap: 8, justifyContent: "space-between" }}>
         <Text numberOfLines={1} style={[font("600"), { fontSize: 16, lineHeight: 20, color: c.text }]}>{name}</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: 8 }}>
-          <Text style={[font("300", true), num, { fontSize: 34, lineHeight: 34, letterSpacing: -0.7, color: c.text, opacity: off || unavailable ? 0.45 : 1 }]}>
+          {/* Web line-height is 1; iOS clips the digits at that height, so the extra goes into negative margins. */}
+          <Text style={[font("300", true), num, { fontSize: 34, lineHeight: 44, marginVertical: -5, letterSpacing: -0.7, color: c.text, opacity: off || unavailable ? 0.45 : 1 }]}>
             {Number.isFinite(current) ? degrees(current, 1) : "—"}
           </Text>
           <View style={{ alignItems: "flex-end", gap: 2, flexShrink: 1 }}>

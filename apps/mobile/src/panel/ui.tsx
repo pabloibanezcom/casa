@@ -35,9 +35,10 @@ export function Sheet({ title, status, statusColor, bottom, onClose, children }:
   const insets = useSafeAreaInsets();
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={[styles.backdrop, bottom && styles.backdropBottom]} onPress={onClose} accessibilityLabel="Cerrar">
-        <Pressable style={[styles.sheet, { backgroundColor: c.surface }, bottom && [styles.sheetBottom, { paddingBottom: 18 + insets.bottom }]]} onPress={() => {}} accessible={false}>
-          <View style={styles.head}>
+      <View style={[styles.backdrop, bottom && styles.backdropBottom]}>
+        <Backdrop onPress={onClose} />
+        <View style={[styles.sheet, { backgroundColor: c.surface }, bottom && [styles.sheetBottom, { paddingBottom: 18 + insets.bottom }]]}>
+          <View style={[styles.head, bottom && { alignItems: "center" }]}>
             <View style={{ flex: 1 }}>
               <Text style={[font("600"), { fontSize: 18, color: c.text }]}>{title}</Text>
               {status ? <Text style={[font("400"), { fontSize: 14, marginTop: 2, color: statusColor ?? c.muted }]}>{status}</Text> : null}
@@ -45,10 +46,15 @@ export function Sheet({ title, status, statusColor, bottom, onClose, children }:
             <RoundButton label="Cerrar" onPress={onClose}><CloseIcon color={c.text} /></RoundButton>
           </View>
           {children}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
+}
+
+/** Tap outside to close. A sibling of the sheet, not its parent: a pressable parent hides the sheet's controls from VoiceOver. */
+export function Backdrop({ onPress }: { onPress: () => void }) {
+  return <Pressable style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }} onPress={onPress} accessible={false} />;
 }
 
 /** `.round-btn` */

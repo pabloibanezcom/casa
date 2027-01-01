@@ -571,6 +571,7 @@ h2 { margin: 0; }
   .phone .lock-btn .status__line { white-space: normal; }
   .blind.mode-sheet { width: 100%; margin: auto 0 0; }
   .mode-sheet > .blind__sheet.blind__sheet { border-radius: var(--radius) var(--radius) 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .mode-sheet .blind__head { align-items: center; }
   .mode-sheet .mode { min-height: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { .phone__home, .phone__head { animation: none; } }

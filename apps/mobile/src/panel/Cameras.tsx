@@ -5,7 +5,7 @@ import { cameraName, cameraSnapshotUrl, cameraStreamUrl, domainOf, isSd, type Ha
 import { useEntities, useHA } from "@casa/core/react";
 import { CameraIcon, CloseIcon } from "../icons";
 import { font, RADIUS, useTheme } from "../theme";
-import { RoundButton } from "./ui";
+import { Backdrop, RoundButton } from "./ui";
 
 const SNAPSHOT_EVERY = 8_000;
 
@@ -89,8 +89,9 @@ export function CameraDialog({ camera, onClose }: { camera: HassEntity; onClose:
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" }} onPress={onClose} accessibilityLabel="Cerrar">
-        <Pressable onPress={() => {}} accessible={false}
+      <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" }}>
+        <Backdrop onPress={onClose} />
+        <View
           style={{ width: Math.min(width * 0.94, 960), backgroundColor: c.surface, borderRadius: RADIUS, padding: 14, gap: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <Text style={[font("600"), { fontSize: 18, color: c.text }]}>{cameraName(camera)}</Text>
@@ -104,8 +105,8 @@ export function CameraDialog({ camera, onClose }: { camera: HassEntity; onClose:
                 onMessage={(e) => e.nativeEvent.data === "error" && setFailed(true)} accessibilityLabel={`Imagen en directo de ${cameraName(camera)}`} />
             </View>
           )}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
