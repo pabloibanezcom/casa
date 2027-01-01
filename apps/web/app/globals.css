@@ -289,7 +289,7 @@ h2 { margin: 0; }
 
 /* Phones: scroll sideways instead of wrapping, and stay pinned while scrolling rooms. */
 @media (max-width: 599px) {
-  .tabs-wrap { position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 8px 16px; background: var(--bg); }
+  .tabs-wrap { position: sticky; top: env(safe-area-inset-top); z-index: 20; margin: -12px -16px; padding: 12px 16px; background: var(--bg); }
   .tab { flex: 0 0 auto; padding: 0 14px; font-size: 14px; }
 }
 
@@ -504,32 +504,89 @@ h2 { margin: 0; }
 
 .house-mode__mock { text-transform: none; letter-spacing: 0; color: var(--warn); }
 
-/* Mode dock: phones only, appears at the bottom once the Modo card scrolls away. */
-.mode-dock { display: none; }
-@media (max-width: 599px) {
-  .panel { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .mode-dock {
-    display: block; position: fixed; z-index: 30;
-    left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
-    transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none;
-    transition: transform 0.2s ease, opacity 0.2s ease;
-  }
-  .mode-dock--visible { transform: none; opacity: 1; pointer-events: auto; }
-  .mode-dock__inner {
-    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-    box-shadow: var(--shadow-pop);
-  }
-  .mode-dock__item {
-    min-height: 52px; padding: 4px 2px; border: 0; border-radius: calc(var(--radius) - 4px); cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    background: transparent; color: var(--text-2); font-size: 11px;
-  }
-  .mode-dock__item span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mode-dock__item svg { color: var(--muted); }
-  .mode-dock__item[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .mode-dock__item[aria-checked="true"] svg { color: var(--accent-ink); }
+/* Phones: one section at a time, switched from the bar at the bottom. */
+.phone { display: flex; flex-direction: column; gap: 12px; }
+/* Installed app: content scrolls under the status bar, so keep that strip solid. */
+.phone::before { content: ""; position: fixed; z-index: 25; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--bg); }
+.phone__home { display: flex; flex-direction: column; gap: 14px; }
+.phone__home, .phone__head { animation: panel-in 0.22s ease-out; }
+.phone__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.phone__title { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 600; }
+.mode-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; min-width: 0; cursor: pointer;
+  border: 0; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); color: var(--text); font-size: 14px; font-weight: 600;
 }
+.mode-btn svg { flex-shrink: 0; color: var(--accent-text); }
+.mode-btn svg:last-child { color: var(--muted); }
+.mode-btn:disabled { opacity: 0.45; cursor: default; }
+.bottom-nav {
+  position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+.bottom-nav__item {
+  min-height: 52px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.bottom-nav__icon { position: relative; width: 56px; height: 32px; border-radius: var(--radius); display: grid; place-items: center; }
+.bottom-nav__dot { position: absolute; top: 4px; right: 12px; width: 7px; height: 7px; border-radius: 50%; }
+.bottom-nav__dot--heat { background: var(--sun); }
+.bottom-nav__dot--play { background: var(--accent-text); }
+.bottom-nav__item[aria-current="page"] { color: var(--text); font-weight: 600; }
+.bottom-nav__item[aria-current="page"] .bottom-nav__icon { background: var(--accent); color: var(--accent-ink); }
+
+/* The house on the phone's Inicio: flat roof, a storey per floor, a window per room, and the garden beside it. */
+.house { display: flex; }
+.house__building { flex: 1; min-width: 0; }
+.house__roof { height: 10px; border-radius: 3px; background: var(--line); }
+.house__body { margin: 0 6px; background: var(--surface); box-shadow: var(--shadow); border-bottom-left-radius: var(--radius); }
+.storey {
+  width: 100%; min-height: 72px; padding: 0 12px; border: 0; background: transparent; cursor: pointer; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.storey:last-child { border-bottom-left-radius: var(--radius); }
+.storey + .storey { border-top: 4px solid var(--line); }
+.storey:active { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.storey__text { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; max-width: 70%; }
+.storey__name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.storey__detail { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* On narrow phones the windows get thinner before the name is cut. */
+.storey__windows { flex: 1; min-width: 0; display: flex; justify-content: flex-end; gap: 4px; }
+.storey__window { flex: 0 1 14px; min-width: 0; height: 24px; border-radius: 3px; border: 2px solid var(--line); background: var(--inset); }
+.storey__window[data-lit="true"] { background: var(--sun); border-color: var(--sun); }
+.house__garden { flex: 0 0 90px; margin-left: -6px; display: flex; flex-direction: column; gap: 6px; }
+.house__garden:only-child { flex: 1; margin-left: 0; }
+.garden { flex: 1; min-height: 60px; padding: 0; border: 0; background: transparent; cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; }
+.garden__scene { flex: 0 1 80px; min-height: 0; width: 100%; display: block; }
+.garden__trunk { fill: none; stroke: color-mix(in srgb, var(--muted) 45%, var(--surface)); stroke-width: 4; }
+.garden__tree { fill: color-mix(in srgb, var(--accent-text) 45%, var(--surface)); }
+.garden__lamp { fill: color-mix(in srgb, var(--muted) 45%, var(--surface)); }
+.garden__lamp[data-lit="true"] { fill: var(--sun); }
+.garden__ground {
+  min-height: 60px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  border-radius: 0 var(--radius) var(--radius) 0; background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+.garden:active .garden__ground { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
+.garden .storey__detail { color: var(--text-2); }
+
+@media (max-width: 599px) {
+  .panel { padding-bottom: calc(84px + max(8px, env(safe-area-inset-bottom))); }
+  /* The floors always fit side by side; the selected one is filled, with no sliding indicator. */
+  .phone .tab { flex: 1 1 auto; padding: 0 8px; }
+  .phone .tab[aria-selected="true"] { background: var(--accent); }
+  /* Door and alarm side by side, above whatever is running. */
+  .phone .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phone .strip > * { grid-column: 1 / -1; }
+  .phone .strip > .lock-btn { grid-column: auto; order: -1; padding-right: 12px; }
+  .phone .strip > .lock-btn:only-of-type { grid-column: 1 / -1; }
+  .phone .lock-btn .status__line { white-space: normal; }
+  .blind.mode-sheet { width: 100%; margin: auto 0 0; }
+  .mode-sheet > .blind__sheet.blind__sheet { border-radius: var(--radius) var(--radius) 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .mode-sheet .blind__head { align-items: center; }
+  .mode-sheet .mode { min-height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .phone__home, .phone__head { animation: none; } }
 
 /* Music */
 .music { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; animation: panel-in 0.22s ease-out; }

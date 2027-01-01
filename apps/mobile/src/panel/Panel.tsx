@@ -1,56 +1,97 @@
 import { useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHA } from "@casa/core/react";
+import { isHeating } from "@casa/core";
+import { useEntities, useHA } from "@casa/core/react";
+import { CameraIcon, FloorIcon, HomeIcon, MusicIcon, ThermostatIcon } from "../icons";
 import { font, useTheme } from "../theme";
 import { AgendaNext } from "./Agenda";
+import { BottomNav, type NavItem } from "./BottomNav";
+import { Cameras, useCameras } from "./Cameras";
+import { Climate, useClimateSystem } from "./Climate";
 import { Clock } from "./Clock";
-import { HouseMode, ModeDock } from "./HouseMode";
-import { Cameras } from "./Cameras";
-import { Climate } from "./Climate";
-import { Music } from "./Music";
+import { House } from "./House";
+import { HouseMode, ModeButton } from "./HouseMode";
+import { Music, useActivePlayers, useMusicAssistant } from "./Music";
 import { FloorTabs, RoomList, useFloors } from "./Rooms";
 import { StatusStrip } from "./StatusStrip";
 import { WeatherLine } from "./WeatherCard";
 
+type Section = "home" | "rooms" | "climate" | "music" | "cameras";
+
+const RoomsIcon = (p: { size?: number; color?: string }) => <FloorIcon storey={0} {...p} />;
+
 /**
- * The web panel's phone layout (below 600 px): one column with the clock, a weather line, today's
- * next event, the mode, then the status strip, the floor tabs (pinned while scrolling) and the selected tab:
- * a floor's rooms, climate, music or cameras.
+ * The web's phone layout (PhonePanel, below 600 px): one section at a time, switched from a bar at
+ * the bottom. Inicio has the clock, the weather, today's next event, the house, the modes and the
+ * status strip; Estancias the floor tabs (pinned while scrolling) and the rooms.
  */
 export function Panel() {
   const { c } = useTheme();
   const { status, error } = useHA();
   const insets = useSafeAreaInsets();
-  const tabs = useFloors();
-  const modeBottom = useRef(Infinity);
-  const [dock, setDock] = useState(false);
+  const entities = useEntities();
+  const { floors, floor, select } = useFloors();
+  const climate = useClimateSystem();
+  const hasMusic = !!useMusicAssistant();
+  const hasCameras = useCameras().length > 0;
+  const playing = useActivePlayers().some((p) => p.state === "playing");
+  const heating = climate?.zones.some((z) => isHeating(z, entities)) ?? false;
+  const scroll = useRef<ScrollViewInstance>(null);
+  const [selected, setSelected] = useState<Section>("home");
+
+  const sections: NavItem<Section>[] = [
+    { id: "home", label: "Inicio", icon: HomeIcon },
+    ...(floor ? [{ id: "rooms" as const, label: "Estancias", icon: RoomsIcon }] : []),
+    ...(climate?.zones.length ? [{ id: "climate" as const, label: "Clima", icon: ThermostatIcon, live: heating ? ("heat" as const) : undefined }] : []),
+    ...(hasMusic ? [{ id: "music" as const, label: "Música", icon: MusicIcon, live: playing ? ("play" as const) : undefined }] : []),
+    ...(hasCameras ? [{ id: "cameras" as const, label: "Cámaras", icon: CameraIcon }] : []),
+  ];
+  const current = sections.find((s) => s.id === selected) ?? sections[0]!;
+
+  const go = (section: Section) => {
+    setSelected(section);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+  const openFloor = (id: string) => { select(id); go("rooms"); };
+  const tabs = current.id === "rooms" && floor && floors.length > 1;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
+      {/* A new ScrollView per section, so each one starts at the top with its own pinned header. */}
       <ScrollView
+        key={current.id}
+        ref={scroll}
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingTop: 16, paddingHorizontal: 16, paddingBottom: insets.bottom + 96 }}
-        stickyHeaderIndices={[1]}
-        scrollEventThrottle={32}
-        onScroll={(e) => setDock(e.nativeEvent.contentOffset.y > modeBottom.current)}
+        contentContainerStyle={{ paddingTop: 16, paddingHorizontal: 16, paddingBottom: 24 }}
+        stickyHeaderIndices={tabs ? [1] : undefined}
       >
-        <View style={{ gap: 14, marginBottom: 24 }}>
-          <Clock />
-          <WeatherLine />
-          <AgendaNext />
-          <View onLayout={(e) => { const { y, height } = e.nativeEvent.layout; modeBottom.current = 16 + y + height; }}>
-            <HouseMode />
-          </View>
+        <View style={{ gap: 14 }}>
           {status === "error" && <Text style={[font("400"), { color: c.warn }]}>{error ?? "Sin conexión con Home Assistant"}</Text>}
-          <View style={{ marginTop: 10 }}><StatusStrip /></View>
+          {current.id === "home" ? (
+            <>
+              <Clock />
+              <WeatherLine />
+              <AgendaNext />
+              <House floors={floors} onOpen={openFloor} />
+              <HouseMode />
+              <StatusStrip />
+            </>
+          ) : (
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 44 }}>
+              <Text accessibilityRole="header" style={[font("600"), { fontSize: 28, lineHeight: 31, color: c.text }]}>{current.label}</Text>
+              <ModeButton />
+            </View>
+          )}
         </View>
-        <FloorTabs {...tabs} />
-        <View style={{ marginTop: 12 }}>
-          {tabs.view === "cameras" ? <Cameras /> : tabs.view === "music" ? <Music /> : tabs.view === "climate" ? <Climate /> : <RoomList floor={tabs.floor} />}
-        </View>
+        {tabs && <FloorTabs floors={floors} selected={floor.id} onSelect={openFloor} />}
+        {current.id !== "home" && (
+          <View style={{ marginTop: tabs ? 0 : 12 }}>
+            {current.id === "rooms" ? <RoomList floor={floor} /> : current.id === "climate" ? <Climate /> : current.id === "music" ? <Music /> : <Cameras />}
+          </View>
+        )}
       </ScrollView>
-      <ModeDock visible={dock} bottom={insets.bottom} />
+      <BottomNav items={sections} current={current.id} bottom={insets.bottom} onSelect={go} />
     </View>
   );
 }

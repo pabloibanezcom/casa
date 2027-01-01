@@ -9,7 +9,7 @@ import { LockSheet } from "./LockSheet";
 import { MusicStatusCard, useActivePlayers } from "./Music";
 import { useNow } from "./useNow";
 
-/** `.strip`: "what's happening now". On phones the cards stack in one column. */
+/** `.strip`: "what's happening now". On phones the door and the alarm sit side by side, above the rest. */
 export function StatusStrip() {
   const { session } = useHA();
   const entities = useEntities();
@@ -28,6 +28,12 @@ export function StatusStrip() {
 
   return (
     <View style={{ gap: 10 }} accessibilityLabel="En marcha">
+      {(lock || alarm) && (
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          {lock && <View style={{ flex: 1 }}><LockButton lock={lock} /></View>}
+          {alarm && <View style={{ flex: 1 }}><AlarmButton alarm={alarm} /></View>}
+        </View>
+      )}
       {player && <MusicStatusCard players={players} />}
       {active.map(({ a, status }) => <ApplianceCard key={a.deviceId} name={a.name} status={status} now={now} />)}
       {active.length === 0 && !player && (
@@ -36,8 +42,6 @@ export function StatusStrip() {
           <Sub>Nada en marcha</Sub>
         </StatusCard>
       )}
-      {lock && <LockButton lock={lock} />}
-      {alarm && <AlarmButton alarm={alarm} />}
     </View>
   );
 }
@@ -108,7 +112,7 @@ function StateButton({ tone, icon, title, line, extra, disabled, label, onPress 
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
       style={({ pressed }) => ({
-        flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingLeft: 14, paddingRight: 18,
+        flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingLeft: 14, paddingRight: 12,
         borderRadius: RADIUS, borderWidth: 1,
         backgroundColor: color ? mix(color, 16, c.surface) : c.surface,
         borderColor: color ? alpha(color, 45) : "transparent",
@@ -119,7 +123,7 @@ function StateButton({ tone, icon, title, line, extra, disabled, label, onPress 
       </View>
       <View style={{ gap: 2, flexShrink: 1 }}>
         <Title>{title}</Title>
-        <Text numberOfLines={1} style={[font("400"), { fontSize: 13, color: color ?? c.text }]}>{line}{extra}</Text>
+        <Text style={[font("400"), { fontSize: 13, color: color ?? c.text }]}>{line}{extra}</Text>
       </View>
     </Pressable>
   );

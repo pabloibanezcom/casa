@@ -14,7 +14,7 @@ import { BlindIcon, BulbIcon, CameraIcon, FanIcon, DownlightIcon, FlameIcon, Pen
 const ORDER = ["light", "switch", "cover", "fan", "climate", "media_player"];
 /** Integrations whose switches are settings, not room controls. */
 const EXCLUDED_PLATFORMS = new Set(["home_connect", "tapo_control", "eufy_security"]);
-const TAB_KEY = "casa.panel.floor";
+export const TAB_KEY = "casa.panel.floor";
 const CLIMATE_TAB = "__climate";
 const MUSIC_TAB = "__music";
 const CAMERAS_TAB = "__cameras";
@@ -60,14 +60,12 @@ interface RoomModel {
 }
 
 /** The floor icon is set in HA; outdoor-looking ones (tree, flower, garden…) get the garden glyph. */
-const isOutdoorIcon = (icon?: string | null) => /^mdi:(tree|pine-tree|palm-tree|flower|flower-tulip|sprout|leaf|grass|fence|garden|home-group|terrain)/.test(icon ?? "");
+export const isOutdoorIcon = (icon?: string | null) => /^mdi:(tree|pine-tree|palm-tree|flower|flower-tulip|sprout|leaf|grass|fence|garden|home-group|terrain)/.test(icon ?? "");
 
-export function Rooms() {
+/** Floors with their rooms and controls, from HA's registries. */
+export function useFloors() {
   const { session } = useHA();
-  const entities = useEntities();
-  const callService = useCallService();
-
-  const floors = useMemo(() => {
+  return useMemo(() => {
     if (!session) return [];
     const { registries, entityAreas } = session;
     const platform = new Map(registries.entities.map((e) => [e.entity_id, e.platform]));
@@ -101,6 +99,12 @@ export function Rooms() {
       }))
       .filter((f) => f.rooms.length > 0);
   }, [session]);
+}
+export type PanelFloor = ReturnType<typeof useFloors>[number];
+
+/** The view switcher and the selected view, on the wall panel and desktop. Phones use PhonePanel instead. */
+export function Rooms() {
+  const floors = useFloors();
 
   const [selected, setSelected] = useState<string | null>(() => {
     try { return localStorage.getItem(TAB_KEY); } catch { return null; }
@@ -163,14 +167,6 @@ export function Rooms() {
     try { localStorage.setItem(TAB_KEY, id); } catch {}
   };
 
-  const toggle = (e: HassEntity) => {
-    const domain = domainOf(e.entity_id);
-    const target = { entity_id: e.entity_id };
-    if (domain === "cover") return callService("cover", "toggle", {}, target);
-    if (domain === "media_player") return callService("media_player", "toggle", {}, target);
-    return callService("homeassistant", "toggle", {}, target);
-  };
-
   if (!floor && !hasClimate && !hasMusic && !hasCameras) return <p className="empty">No hay estancias con dispositivos. Revisa las áreas en Home Assistant.</p>;
 
   return (
@@ -227,23 +223,40 @@ export function Rooms() {
       ) : showClimate || !floor ? (
         <Climate key="climate" />
       ) : (
-        <section key={floor.id} role="tabpanel" aria-label={`Estancias · ${floor.name}`} className="rooms">
-          {(() => {
-            const cols = splitColumns(floor.rooms);
-            const render = (room: (typeof floor.rooms)[number]) => (
-              <Room key={room.id} room={room} entities={entities} onToggle={(e) => void toggle(e)} />
-            );
-            return cols ? (
-              <div className="rooms__cols rooms__cols--fixed" style={{ "--cols": cols.length } as CSSProperties}>
-                {cols.map((c, i) => <div key={i} className="rooms__col">{c.map(render)}</div>)}
-              </div>
-            ) : (
-              <div className="rooms__cols">{floor.rooms.map(render)}</div>
-            );
-          })()}
-        </section>
+        <FloorRooms key={floor.id} floor={floor} />
       )}
     </>
+  );
+}
+
+/** One floor's room cards. */
+export function FloorRooms({ floor }: { floor: PanelFloor }) {
+  const entities = useEntities();
+  const callService = useCallService();
+  const toggle = (e: HassEntity) => {
+    const domain = domainOf(e.entity_id);
+    const target = { entity_id: e.entity_id };
+    if (domain === "cover") return callService("cover", "toggle", {}, target);
+    if (domain === "media_player") return callService("media_player", "toggle", {}, target);
+    return callService("homeassistant", "toggle", {}, target);
+  };
+
+  return (
+    <section role="tabpanel" aria-label={`Estancias · ${floor.name}`} className="rooms">
+      {(() => {
+        const cols = splitColumns(floor.rooms);
+        const render = (room: (typeof floor.rooms)[number]) => (
+          <Room key={room.id} room={room} entities={entities} onToggle={(e) => void toggle(e)} />
+        );
+        return cols ? (
+          <div className="rooms__cols rooms__cols--fixed" style={{ "--cols": cols.length } as CSSProperties}>
+            {cols.map((c, i) => <div key={i} className="rooms__col">{c.map(render)}</div>)}
+          </div>
+        ) : (
+          <div className="rooms__cols">{floor.rooms.map(render)}</div>
+        );
+      })()}
+    </section>
   );
 }
 
