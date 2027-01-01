@@ -559,9 +559,9 @@ h2 { margin: 0; }
 .house__garden:only-child { flex: 1; margin-left: 0; }
 .garden { flex: 1; min-height: 60px; padding: 0; border: 0; background: transparent; cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; }
 .garden__scene { flex: 0 1 80px; min-height: 0; width: 100%; display: block; }
-.garden__trunk { fill: none; stroke: var(--line); stroke-width: 4; }
+.garden__trunk { fill: none; stroke: color-mix(in srgb, var(--muted) 45%, var(--surface)); stroke-width: 4; }
 .garden__tree { fill: color-mix(in srgb, var(--accent-text) 45%, var(--surface)); }
-.garden__lamp { fill: var(--line); }
+.garden__lamp { fill: color-mix(in srgb, var(--muted) 45%, var(--surface)); }
 .garden__lamp[data-lit="true"] { fill: var(--sun); }
 .garden__ground {
   min-height: 60px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px;

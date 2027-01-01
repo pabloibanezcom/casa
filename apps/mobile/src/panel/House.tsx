@@ -50,6 +50,7 @@ export function House({ floors, onOpen }: { floors: FloorGroup[]; onOpen: (floor
   /** `.garden` */
   const garden = (f: FloorGroup) => {
     const { lights, detail } = summary(f);
+    const post = mix(c.muted, 45, c.surface);
     return (
       <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={`${f.name}, ${detail}`} onPress={() => onOpen(f.id)}
         style={{ flex: 1, minHeight: 60, justifyContent: "flex-end" }}>
@@ -57,10 +58,10 @@ export function House({ floors, onOpen }: { floors: FloorGroup[]; onOpen: (floor
           <>
             <View style={{ height: 80, flexShrink: 1, minHeight: 0 }}>
               <Svg width="100%" height="100%" viewBox="0 0 84 80" preserveAspectRatio="xMidYMax meet">
-                <Path d="M30 44v36" stroke={c.line} strokeWidth={4} />
+                <Path d="M30 44v36" stroke={post} strokeWidth={4} />
                 <Ellipse cx={30} cy={34} rx={18} ry={24} fill={mix(c.accentText, 45, c.surface)} />
-                <Path d="M62 46v34" stroke={c.line} strokeWidth={4} />
-                <Circle cx={62} cy={42} r={7} fill={lights > 0 ? c.sun : c.line} />
+                <Path d="M62 46v34" stroke={post} strokeWidth={4} />
+                <Circle cx={62} cy={42} r={7} fill={lights > 0 ? c.sun : post} />
               </Svg>
             </View>
             <View style={{ minHeight: 60, paddingHorizontal: 12, justifyContent: "center", gap: 2, borderTopRightRadius: RADIUS, borderBottomRightRadius: RADIUS, backgroundColor: mix(c.accent, pressed ? 28 : 16, c.surface) }}>
