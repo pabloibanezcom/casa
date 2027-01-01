@@ -3,37 +3,31 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { PanResponder, Pressable, ScrollView, Text, View, type LayoutChangeEvent, type ScrollViewInstance } from "react-native";
 import {
-  blindPosition, blindStatusText, brightnessPct, controlIcon, isSd, controlLevel, controlOn, controlStateText, degrees, domainOf, groupByFloor, isOutdoorIcon, roomModel,
+  blindPosition, blindStatusText, brightnessPct, controlIcon, isSd, controlLevel, controlOn, controlStateText, degrees, domainOf, groupByFloor, roomModel,
   type ControlIconKey, type FloorGroup, type HassEntity, type RoomGroup,
 } from "@casa/core";
 import { useCallService, useEntities, useHA } from "@casa/core/react";
 import { CONTROL_ORDER, ROOM_ORDER } from "../config";
 import {
-  BlindIcon, BulbIcon, CameraIcon, CarIcon, DownlightIcon, FanIcon, FlameIcon, FloorIcon, GardenIcon, LedStripIcon, PendantIcon, PlafonIcon,
-  MusicIcon, PlanterIcon, PlugIcon, SpotsIcon, StringLightsIcon, TempIcon, ThermostatIcon, TvIcon, WallLightIcon,
+  BlindIcon, BulbIcon, CameraIcon, CarIcon, DownlightIcon, FanIcon, FlameIcon, LedStripIcon, PendantIcon, PlafonIcon,
+  PlanterIcon, PlugIcon, SpotsIcon, StringLightsIcon, TempIcon, TvIcon, WallLightIcon,
 } from "../icons";
 import { alpha, font, mix, num, RADIUS, useTheme } from "../theme";
 import { BlindDialog, useInverted } from "./Blind";
-import { CameraDialog, useCameras } from "./Cameras";
-import { useClimateSystem } from "./Climate";
-import { useMusicAssistant } from "./Music";
+import { CameraDialog } from "./Cameras";
 import { LightDialog } from "./LightDialog";
 
 const DOMAINS = ["light", "switch", "cover", "fan", "climate", "media_player"] as const;
 /** Integrations whose switches are settings, not room controls (same as the web panel). */
 const EXCLUDED_PLATFORMS = new Set(["home_connect", "tapo_control", "eufy_security"]);
 const TAB_KEY = "casa.panel.floor";
-export const CLIMATE_TAB = "__climate";
-export const MUSIC_TAB = "__music";
-export const CAMERAS_TAB = "__cameras";
-export type PanelView = "rooms" | "climate" | "music" | "cameras";
 
 const ICONS: Record<ControlIconKey, ComponentType<{ size?: number; color?: string }>> = {
   blind: BlindIcon, fan: FanIcon, tv: TvIcon, stringLights: StringLightsIcon, planter: PlanterIcon, plug: PlugIcon, car: CarIcon,
   ledStrip: LedStripIcon, downlight: DownlightIcon, plafon: PlafonIcon, spots: SpotsIcon, wallLight: WallLightIcon, pendant: PendantIcon, bulb: BulbIcon,
 };
 
-/** Floors from HA plus the climate, music and cameras tabs, and the selected one (kept per device, like the web's localStorage). */
+/** Floors from HA and the selected one (kept per device, like the web's localStorage). */
 export function useFloors() {
   const { session } = useHA();
   const floors = useMemo(
@@ -43,63 +37,36 @@ export function useFloors() {
   const [selected, setSelected] = useState<string | null>(null);
   useEffect(() => { AsyncStorage.getItem(TAB_KEY).then(setSelected).catch(() => {}); }, []);
   const select = (id: string) => { setSelected(id); void AsyncStorage.setItem(TAB_KEY, id).catch(() => {}); };
-  const hasClimate = (useClimateSystem()?.zones.length ?? 0) > 0;
-  const hasMusic = !!useMusicAssistant();
-  const hasCameras = useCameras().length > 0;
   const floor = floors.find((f) => f.id === selected) ?? floors[0];
-  const view: PanelView =
-    hasCameras && selected === CAMERAS_TAB ? "cameras"
-      : hasMusic && selected === MUSIC_TAB ? "music"
-        : (hasClimate && selected === CLIMATE_TAB) || (!floor && hasClimate) ? "climate"
-          : "rooms";
-  return { floors, floor, select, view, hasClimate, hasMusic, hasCameras };
+  return { floors, floor, select };
 }
 
-type Tabs = ReturnType<typeof useFloors>;
-
-/** `.tabs`: the floor switcher, a segmented control that scrolls sideways on phones, then the icon-only tabs. */
-export function FloorTabs({ floors, floor, select, view, hasClimate, hasMusic, hasCameras }: Tabs) {
+/** `.phone .tabs`: the floors as one segmented control, pinned while the rooms scroll. */
+export function FloorTabs({ floors, selected, onSelect }: { floors: FloorGroup[]; selected: string; onSelect: (id: string) => void }) {
   const { c } = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
   const width = useRef(0);
   const tabs = useRef(new Map<string, { x: number; w: number }>());
-  const activeKey = view === "cameras" ? CAMERAS_TAB : view === "music" ? MUSIC_TAB : view === "climate" ? CLIMATE_TAB : floor?.id;
-  // Keep the selected segment in view when the bar scrolls sideways.
+  // Only matters with many or long floor names: keep the selected one in view.
   useEffect(() => {
-    const t = activeKey && tabs.current.get(activeKey);
-    if (t && width.current) scroll.current?.scrollTo({ x: Math.max(0, t.x - (width.current - t.w) / 2), animated: true });
-  }, [activeKey]);
-  const measure = (key: string) => (e: LayoutChangeEvent) => { const { x, width: w } = e.nativeEvent.layout; tabs.current.set(key, { x, w }); };
-  const divider = <View style={{ width: 1, alignSelf: "stretch", marginVertical: 8, marginHorizontal: 2, backgroundColor: c.line }} />;
-  const iconTab = (key: string, label: string, render: (color: string) => React.ReactNode) => {
-    const active = activeKey === key;
-    return (
-      <Pressable key={key} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={() => select(key)} onLayout={measure(key)}
-        style={{ width: 56, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: RADIUS - 4, backgroundColor: active ? c.accent : "transparent" }}>
-        {render(active ? c.accentInk : c.muted)}
-      </Pressable>
-    );
-  };
+    const t = tabs.current.get(selected);
+    if (t && width.current) scroll.current?.scrollTo({ x: Math.max(0, t.x - (width.current - t.w) / 2), animated: false });
+  }, [selected]);
   return (
-    <View style={{ backgroundColor: c.bg, paddingVertical: 8, paddingHorizontal: 16, marginHorizontal: -16 }}>
-      <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="Plantas"
+    <View style={{ backgroundColor: c.bg, paddingVertical: 12, paddingHorizontal: 16, marginHorizontal: -16 }}>
+      <ScrollView ref={scroll} horizontal alwaysBounceHorizontal={false} showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="Plantas"
         onLayout={(e) => { width.current = e.nativeEvent.layout.width; }}
         style={{ backgroundColor: c.surface, borderRadius: RADIUS }} contentContainerStyle={{ padding: 4, gap: 4, flexGrow: 1 }}>
-        {floors.map((f, i) => {
-          const active = f.id === activeKey;
-          const color = active ? c.accentInk : c.muted;
+        {floors.map((f) => {
+          const active = f.id === selected;
           return (
-            <Pressable key={f.id} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => select(f.id)} onLayout={measure(f.id)}
-              style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: RADIUS - 4, backgroundColor: active ? c.accent : "transparent" }}>
-              {isOutdoorIcon(f.icon) ? <GardenIcon color={color} /> : <FloorIcon storey={i} color={color} />}
+            <Pressable key={f.id} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(f.id)}
+              onLayout={(e: LayoutChangeEvent) => { const { x, width: w } = e.nativeEvent.layout; tabs.current.set(f.id, { x, w }); }}
+              style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center", borderRadius: RADIUS - 4, backgroundColor: active ? c.accent : "transparent" }}>
               <Text style={[font(active ? "600" : "400"), { fontSize: 14, color: active ? c.accentInk : c.text2 }]}>{f.name}</Text>
             </Pressable>
           );
         })}
-        {(hasClimate || hasMusic || hasCameras) && floors.length > 0 && divider}
-        {hasClimate && iconTab(CLIMATE_TAB, "Climatización", (col) => <ThermostatIcon size={22} color={col} />)}
-        {hasMusic && iconTab(MUSIC_TAB, "Música", (col) => <MusicIcon color={col} />)}
-        {hasCameras && iconTab(CAMERAS_TAB, "Cámaras", (col) => <CameraIcon size={20} color={col} />)}
       </ScrollView>
     </View>
   );

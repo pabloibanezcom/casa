@@ -210,3 +210,41 @@ export function summarizeRoom(list: HassEntity[]): { text: string; tone?: "on" |
 /** The floor icon is set in HA; outdoor-looking ones (tree, flower, garden…) get the garden glyph. */
 export const isOutdoorIcon = (icon?: string | null) =>
   /^mdi:(tree|pine-tree|palm-tree|flower|flower-tulip|sprout|leaf|grass|fence|garden|home-group|terrain)/.test(icon ?? "");
+
+const LIGHT_GLYPHS: ReadonlySet<ControlIconKey> = new Set(["stringLights", "ledStrip", "downlight", "plafon", "spots", "wallLight", "pendant", "bulb"]);
+
+/** Lights, plus the switches the app draws as one (a relay behind a lamp, string lights on a plug). */
+export const isLightControl = (e: HassEntity) => {
+  const domain = domainOf(e.entity_id);
+  return domain === "light" || (domain === "switch" && LIGHT_GLYPHS.has(controlIcon(e)));
+};
+
+export interface FloorSummary {
+  /** How many lights are on. */
+  lights: number;
+  /** One entry per room: whether any of its lights is on (the windows of the house on the phone's home). */
+  rooms: { id: string; lit: boolean }[];
+  /** Average of the floor's thermostats, or null when none has a reading. */
+  temperature: number | null;
+}
+
+export function summarizeFloor(floor: FloorGroup, entities: Record<string, HassEntity | undefined>): FloorSummary {
+  let lights = 0;
+  const temps: number[] = [];
+  const rooms = floor.rooms.map((room) => {
+    let on = 0;
+    for (const id of room.entityIds) {
+      const e = entities[id];
+      if (!e) continue;
+      if (e.state === "on" && isLightControl(e)) on++;
+      const t = e.attributes.current_temperature;
+      if (domainOf(id) === "climate" && typeof t === "number" && Number.isFinite(t)) temps.push(t);
+    }
+    lights += on;
+    return { id: room.id, lit: on > 0 };
+  });
+  return { lights, rooms, temperature: temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : null };
+}
+
+/** "3 luces", "1 luz", "Luces apagadas". */
+export const lightsText = (n: number) => (n === 0 ? "Luces apagadas" : n === 1 ? "1 luz" : `${n} luces`);
